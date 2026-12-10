@@ -37,6 +37,13 @@
     .float-close { background: none; border: none; color: var(--muted); font-size: 1rem; cursor: pointer; padding: 0 4px; margin-left: 4px; }
     .float-close:hover { color: var(--danger); }
     .float-body { padding: 12px; }
+        .chart-box { position: relative; height: 280px; width: 100%; }
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: 1fr 1fr; }
+      .stat-val { font-size: 1.2rem; }
+      .chart-box { height: 260px; }
+    }
+
   </style>
 </head>
 <body>
@@ -102,7 +109,8 @@
       <p id="msg"></p>
     </div>
 
-    <div class="card"><canvas id="bankrollChart" height="95"></canvas></div>
+        <div class="card"><div class="chart-box"><canvas id="bankrollChart"></canvas></div></div>
+
 
     <div class="card" style="overflow-x:auto;">
       <h3 style="margin-top:0;">📋 Historial de Sesiones</h3>
@@ -313,6 +321,8 @@
         },
         options: {
           responsive: true,
+                    maintainAspectRatio: false,
+
           interaction: { mode: 'index', intersect: false },
           plugins: { legend: { labels: { color: '#f8fafc' } } },
           scales: {
