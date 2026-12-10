@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Poker Challenge Dashboard</title>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    :root { --bg: #0b1120; --card: #1e293b; --text: #f8fafc; --accent: #10b981; --danger: #ef4444; --muted: #94a3b8; }
+    body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
+    .container { max-width: 1100px; margin: auto; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .btn-admin { background: #334155; color: var(--text); border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
+    .card { background: var(--card); padding: 20px; border-radius: 12px; margin-bottom: 20px; border: 1px solid #334155; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+    .stat-box { background: #0f172a; padding: 15px; border-radius: 8px; text-align: center; border: 1px solid #1e293b; }
+    .stat-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; }
+    .stat-val { font-size: 1.45rem; font-weight: bold; margin-top: 6px; }
+    .pos { color: var(--accent); } .neg { color: var(--danger); }
+    .progress-bar { background: #334155; border-radius: 999px; height: 24px; overflow: hidden; margin-top: 16px; }
+    .progress-fill { background: linear-gradient(90deg, #059669, #10b981); height: 100%; width: 0%; transition: width 0.5s; text-align: center; font-size: 0.85rem; line-height: 24px; font-weight: bold; color: #000; }
+    input, select, button[type="submit"] { width: 100%; padding: 10px; margin-top: 6px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: white; box-sizing: border-box; }
+    label { font-size: 0.8rem; color: var(--muted); display: block; margin-top: 8px; }
+    button[type="submit"] { background: var(--accent); color: #000; font-weight: bold; border: none; cursor: pointer; margin-top: 16px; font-size: 1rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.85rem; white-space: nowrap; }
+    th, td { padding: 9px 10px; text-align: right; border-bottom: 1px solid #334155; }
+    th:first-child, td:first-child, th:last-child, td:last-child { text-align: left; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h2 style="margin:0;">♠️ Poker Challenge Tracker</h2>
+      <button class="btn-admin" onclick="toggleAdmin()">🔒 Cargar Sesión</button>
+    </div>
+
+    <div class="card">
+      <div class="grid">
+        <div class="stat-box"><div class="stat-label">Banca Total</div><div id="bancaActual" class="stat-val">$0</div></div>
+        <div class="stat-box"><div class="stat-label">Meta Challenge</div><div id="metaBanca" class="stat-val">$100.000</div></div>
+        <div class="stat-box"><div class="stat-label">Cajas Totales</div><div id="cajasTotales" class="stat-val">0,0</div></div>
+        <div class="stat-box"><div class="stat-label">Winrate</div><div id="winrateBb" class="stat-val">0 bb/100</div></div>
+        <div class="stat-box"><div class="stat-label">Manos Jugadas</div><div id="totalManos" class="stat-val">0</div></div>
+      </div>
+      <div class="progress-bar"><div id="progressFill" class="progress-fill">0%</div></div>
+    </div>
+
+    <div id="adminPanel" class="card hidden">
+      <h3 style="margin-top:0;">➕ Registrar Nueva Sesión</h3>
+      <form id="sessionForm">
+        <div class="form-grid">
+          <div><label>Fecha</label><input type="date" id="fecha" required></div>
+          <div><label>Hora Inicio</label><input type="time" id="hora" required></div>
+          <div><label>Duración (HH:MM)</label><input type="text" id="duracion" placeholder="01:15" required></div>
+          <div><label>Mesas Simultáneas</label><input type="number" id="mesas" value="4" min="1" max="16" required></div>
+          <div>
+            <label>Nivel / Valor Caja ($)</label>
+            <select id="valorCaja">
+              <option value="5000" selected>NL5000 ($5.000)</option>
+              <option value="10000">NL10000 ($10.000)</option>
+              <option value="2000">NL2000 ($2.000)</option>
+              <option value="20000">NL20000 ($20.000)</option>
+            </select>
+          </div>
+          <div><label>Recargas ($)</label><input type="number" step="0.01" id="recargas" value="0"></div>
+          <div><label>Saldo Final ($)</label><input type="number" step="0.01" id="saldoFinal" placeholder="Ej: 65241.06" required></div>
+          <div><label>Manos Jugadas</label><input type="number" id="manos" placeholder="Ej: 244" required></div>
+          <div><label>Clave Admin</label><input type="password" id="password" placeholder="Contraseña" required></div>
+        </div>
+        <label>Notas / Corte de semana</label>
+        <input type="text" id="notas" placeholder="Ej: fin de la 4ta semana">
+        <button type="submit" id="btnGuardar">Guardar Sesión</button>
+      </form>
+      <p id="msg"></p>
+    </div>
+
+    <div class="card">
+      <canvas id="bankrollChart" height="95"></canvas>
+    </div>
+
+    <div class="card" style="overflow-x:auto;">
+      <h3 style="margin-top:0;">📋 Historial de Sesiones</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th><th>Mesas</th><th>Saldo Inicial</th><th>Recargas</th><th>Saldo Final</th><th>Neto ($)</th><th>Cajas</th><th>Cajas Tot.</th><th>Manos</th><th>Notas</th>
+          </tr>
+        </thead>
+        <tbody id="tablaSesiones"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = 'TU_URL_DE_APPS_SCRIPT';
+    const META_BANCA = 100000;
+
+    document.getElementById('fecha').valueAsDate = new Date();
+    document.getElementById('hora').value = new Date().toTimeString().slice(0,5);
+    let chartInstance = null;
+
+    function toggleAdmin() {
+      document.getElementById('adminPanel').classList.toggle('hidden');
+    }
+
+    const fmtMoney = (n) => '$' + Number(n).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    async function cargarDatos() {
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const sesiones = await res.json();
+        let ultimaBanca = 0, ultimasCajas = 0, totalManos = 0;
+        const labels = [], dataBanca = [], dataCajas = [];
+        const tbody = document.getElementById('tablaSesiones');
+        tbody.innerHTML = '';
+
+        sesiones.forEach(s => {
+          ultimaBanca = s.bancaTotal;
+          ultimasCajas = s.cajasTotales;
+          totalManos += s.manos;
+
+          const f = new Date(s.fecha);
+          const fechaStr = isNaN(f) ? s.fecha : f.toLocaleDateString('es-AR', { day: '2-digit', month: 'short' });
+          labels.push(fechaStr);
+          dataBanca.push(ultimaBanca);
+          dataCajas.push(ultimasCajas);
+
+          const cls = s.resultadoNeto >= 0 ? 'pos' : 'neg';
+          const signo = s.resultadoNeto >= 0 ? '+' : '';
+
+          tbody.insertAdjacentHTML('afterbegin', `
+            <tr>
+              <td>${fechaStr}</td>
+              <td>${s.mesas}</td>
+              <td>${fmtMoney(s.saldoInicial)}</td>
+              <td>${fmtMoney(s.recargas)}</td>
+              <td><strong>${fmtMoney(s.saldoFinal)}</strong></td>
+              <td class="${cls}"><strong>${signo}${fmtMoney(s.resultadoNeto)}</strong></td>
+              <td class="${cls}">${signo}${s.resultadoCajas.toFixed(1)}</td>
+              <td>${s.cajasTotales.toFixed(1)}</td>
+              <td>${s.manos}</td>
+              <td>${s.notas}</td>
+            </tr>
+          `);
+        });
+
+        document.getElementById('bancaActual').innerText = fmtMoney(ultimaBanca);
+        document.getElementById('cajasTotales').innerText = ultimasCajas.toFixed(1);
+        document.getElementById('cajasTotales').className = 'stat-val ' + (ultimasCajas >= 0 ? 'pos' : 'neg');
+        document.getElementById('totalManos').innerText = totalManos.toLocaleString('es-AR');
+
+        const bb100 = totalManos > 0 ? ((ultimasCajas * 100) / (totalManos / 100)).toFixed(1) : '0.0';
+        const elWr = document.getElementById('winrateBb');
+        elWr.innerText = `${bb100} bb/100`;
+        elWr.className = 'stat-val ' + (Number(bb100) >= 0 ? 'pos' : 'neg');
+
+        const pct = Math.min(100, Math.max(0, (ultimaBanca / META_BANCA) * 100)).toFixed(1);
+        const fill = document.getElementById('progressFill');
+        fill.style.width = `${pct}%`;
+        fill.innerText = `${pct}%`;
+
+        renderGrafico(labels, dataBanca, dataCajas);
+      } catch (e) {
+        console.error('Error cargando planilla:', e);
+      }
+    }
+
+    function renderGrafico(labels, banca, cajas) {
+      const ctx = document.getElementById('bankrollChart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [
+            { label: 'Banca Total ($)', data: banca, borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.1)', yAxisID: 'y', fill: true, tension: 0.2 },
+            { label: 'Cajas Acumuladas', data: cajas, borderColor: '#38bdf8', yAxisID: 'y1', tension: 0.2 }
+          ]
+        },
+        options: {
+          responsive: true,
+          interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { labels: { color: '#f8fafc' } } },
+          scales: {
+            x: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } },
+            y: { type: 'linear', position: 'left', ticks: { color: '#10b981' }, grid: { color: '#334155' } },
+            y1: { type: 'linear', position: 'right', ticks: { color: '#38bdf8' }, grid: { drawOnChartArea: false } }
+        }
+      });
+    }
+
+    document.getElementById('sessionForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btnGuardar');
+      const msg = document.getElementById('msg');
+      btn.disabled = true; btn.innerText = 'Guardando...';
+
+      const payload = {
+        fecha: document.getElementById('fecha').value,
+        hora: document.getElementById('hora').value,
+        duracion: document.getElementById('duracion').value + ':00',
+        mesas: document.getElementById('mesas').value,
+        valorCaja: document.getElementById('valorCaja').value,
+        recargas: document.getElementById('recargas').value,
+        saldoFinal: document.getElementById('saldoFinal').value,
+        manos: document.getElementById('manos').value,
+        notas: document.getElementById('notas').value,
+        password: document.getElementById('password').value
+      };
+
+      try {
+        const res = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) });
+        const data = await res.json();
+        if (data.status === 'ok') {
+          msg.innerText = `✅ Sesión guardada. Nueva banca: ${fmtMoney(data.banca)} (${data.cajas} cajas)`;
+          msg.style.color = '#10b981';
+          document.getElementById('saldoFinal').value = '';
+          document.getElementById('manos').value = '';
+          document.getElementById('notas').value = '';
+          cargarDatos();
+        } else {
+          msg.innerText = '❌ ' + data.message;
+          msg.style.color = '#ef4444';
+        }
+      } catch (err) {
+        msg.innerText = '❌ Error de red al guardar.';
+      }
+      btn.disabled = false; btn.innerText = 'Guardar Sesión';
+    });
+
+    cargarDatos();
+  </script>
+</body>
+</html>
+
