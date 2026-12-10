@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Poker Challenge Dashboard</title>
+  <title>Poker Challenge Privado</title>
   <script src="https://jsdelivr.net"></script>
   <style>
     :root { --bg: #0b1120; --card: #1e293b; --text: #f8fafc; --accent: #10b981; --danger: #ef4444; --muted: #94a3b8; }
     body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
     .container { max-width: 1100px; margin: auto; }
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-    .btn-admin { background: #334155; color: var(--text); border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
+    .login-box { max-width: 360px; margin: 100px auto; background: var(--card); padding: 30px; border-radius: 12px; border: 1px solid #334155; text-align: center; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 10px; }
+    .btn-sec { background: #334155; color: var(--text); border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
     .card { background: var(--card); padding: 20px; border-radius: 12px; margin-bottom: 20px; border: 1px solid #334155; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
     .stat-box { background: #0f172a; padding: 15px; border-radius: 8px; text-align: center; border: 1px solid #1e293b; }
@@ -19,21 +20,34 @@
     .pos { color: var(--accent); } .neg { color: var(--danger); }
     .progress-bar { background: #334155; border-radius: 999px; height: 24px; overflow: hidden; margin-top: 16px; }
     .progress-fill { background: linear-gradient(90deg, #059669, #10b981); height: 100%; width: 0%; transition: width 0.5s; text-align: center; font-size: 0.85rem; line-height: 24px; font-weight: bold; color: #000; }
-    input, select, button[type="submit"] { width: 100%; padding: 10px; margin-top: 6px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: white; box-sizing: border-box; }
-    label { font-size: 0.8rem; color: var(--muted); display: block; margin-top: 8px; }
-    button[type="submit"] { background: var(--accent); color: #000; font-weight: bold; border: none; cursor: pointer; margin-top: 16px; font-size: 1rem; }
+    input, select, button.btn-main { width: 100%; padding: 10px; margin-top: 8px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: white; box-sizing: border-box; }
+    label { font-size: 0.8rem; color: var(--muted); display: block; margin-top: 8px; text-align: left; }
+    button.btn-main { background: var(--accent); color: #000; font-weight: bold; border: none; cursor: pointer; margin-top: 16px; font-size: 1rem; }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.85rem; white-space: nowrap; }
     th, td { padding: 9px 10px; text-align: right; border-bottom: 1px solid #334155; }
     th:first-child, td:first-child, th:last-child, td:last-child { text-align: left; }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="container">
+  <div id="loginScreen" class="login-box">
+    <h2 style="margin-top:0;">🔒 Acceso Privado</h2>
+    <p style="color:var(--muted); font-size:0.9rem;">Ingresá tu contraseña para ver el Poker Challenge</p>
+    <form id="loginForm">
+      <input type="password" id="loginPass" placeholder="Contraseña" required>
+      <button type="submit" class="btn-main" id="btnLogin">Entrar</button>
+    </form>
+    <p id="loginError" style="color:var(--danger); font-size:0.85rem;"></p>
+  </div>
+
+  <div id="appContent" class="container hidden">
     <div class="header">
-      <h2 style="margin:0;">♠️ Poker Challenge Tracker</h2>
-      <button class="btn-admin" onclick="toggleAdmin()">🔒 Cargar Sesión</button>
+      <h2 style="margin:0;">♠️ Poker Challenge</h2>
+      <div>
+        <button class="btn-sec" onclick="toggleAdmin()">➕ Cargar Sesión</button>
+        <button class="btn-sec" onclick="cerrarSesion()">Salir</button>
+      </div>
     </div>
 
     <div class="card">
@@ -67,50 +81,68 @@
           <div><label>Recargas ($)</label><input type="number" step="0.01" id="recargas" value="0"></div>
           <div><label>Saldo Final ($)</label><input type="number" step="0.01" id="saldoFinal" placeholder="Ej: 65241.06" required></div>
           <div><label>Manos Jugadas</label><input type="number" id="manos" placeholder="Ej: 244" required></div>
-          <div><label>Clave Admin</label><input type="password" id="password" placeholder="Contraseña" required></div>
         </div>
         <label>Notas / Corte de semana</label>
         <input type="text" id="notas" placeholder="Ej: fin de la 4ta semana">
-        <button type="submit" id="btnGuardar">Guardar Sesión</button>
+        <button type="submit" class="btn-main" id="btnGuardar">Guardar Sesión</button>
       </form>
       <p id="msg"></p>
     </div>
 
-    <div class="card">
-      <canvas id="bankrollChart" height="95"></canvas>
-    </div>
+    <div class="card"><canvas id="bankrollChart" height="95"></canvas></div>
 
     <div class="card" style="overflow-x:auto;">
       <h3 style="margin-top:0;">📋 Historial de Sesiones</h3>
       <table>
         <thead>
-          <tr>
-            <th>Fecha</th><th>Mesas</th><th>Saldo Inicial</th><th>Recargas</th><th>Saldo Final</th><th>Neto ($)</th><th>Cajas</th><th>Cajas Tot.</th><th>Manos</th><th>Notas</th>
-          </tr>
+          <tr><th>Fecha</th><th>Mesas</th><th>Saldo Inicial</th><th>Recargas</th><th>Saldo Final</th><th>Neto ($)</th><th>Cajas</th><th>Cajas Tot.</th><th>Manos</th><th>Notas</th></tr>
         </thead>
         <tbody id="tablaSesiones"></tbody>
       </table>
     </div>
   </div>
-
   <script>
-    const SCRIPT_URL = 'TU_URL_DE_APPS_SCRIPT';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzc4jQHVbor9J9QhqU2RyLoId03wXvJHJuHn1EmsQ4la6_Aol722nWIBPOs__gDXunxUA/exec';
     const META_BANCA = 100000;
+    let userPassword = localStorage.getItem('poker_pass') || '';
+    let chartInstance = null;
 
     document.getElementById('fecha').valueAsDate = new Date();
     document.getElementById('hora').value = new Date().toTimeString().slice(0,5);
-    let chartInstance = null;
 
-    function toggleAdmin() {
-      document.getElementById('adminPanel').classList.toggle('hidden');
-    }
-
+    const toggleAdmin = () => document.getElementById('adminPanel').classList.toggle('hidden');
     const fmtMoney = (n) => '$' + Number(n).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-    async function cargarDatos() {
+    function cerrarSesion() {
+      localStorage.removeItem('poker_pass');
+      location.reload();
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pass = document.getElementById('loginPass').value;
+      const btn = document.getElementById('btnLogin');
+      btn.disabled = true; btn.innerText = 'Verificando...';
+      const ok = await cargarDatos(pass);
+      if (ok) {
+        userPassword = pass;
+        localStorage.setItem('poker_pass', pass);
+      } else {
+        document.getElementById('loginError').innerText = '❌ Contraseña incorrecta';
+      }
+      btn.disabled = false; btn.innerText = 'Entrar';
+    });
+
+    async function cargarDatos(pass) {
       try {
-        const res = await fetch(SCRIPT_URL);
-        const sesiones = await res.json();
+        const res = await fetch(`${SCRIPT_URL}?password=${encodeURIComponent(pass)}`);
+        const json = await res.json();
+        if (json.status !== 'ok') return false;
+
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('appContent').classList.remove('hidden');
+
+        const sesiones = json.data;
         let ultimaBanca = 0, ultimasCajas = 0, totalManos = 0;
         const labels = [], dataBanca = [], dataCajas = [];
         const tbody = document.getElementById('tablaSesiones');
@@ -132,16 +164,11 @@
 
           tbody.insertAdjacentHTML('afterbegin', `
             <tr>
-              <td>${fechaStr}</td>
-              <td>${s.mesas}</td>
-              <td>${fmtMoney(s.saldoInicial)}</td>
-              <td>${fmtMoney(s.recargas)}</td>
-              <td><strong>${fmtMoney(s.saldoFinal)}</strong></td>
+              <td>${fechaStr}</td><td>${s.mesas}</td><td>${fmtMoney(s.saldoInicial)}</td>
+              <td>${fmtMoney(s.recargas)}</td><td><strong>${fmtMoney(s.saldoFinal)}</strong></td>
               <td class="${cls}"><strong>${signo}${fmtMoney(s.resultadoNeto)}</strong></td>
               <td class="${cls}">${signo}${s.resultadoCajas.toFixed(1)}</td>
-              <td>${s.cajasTotales.toFixed(1)}</td>
-              <td>${s.manos}</td>
-              <td>${s.notas}</td>
+              <td>${s.cajasTotales.toFixed(1)}</td><td>${s.manos}</td><td>${s.notas}</td>
             </tr>
           `);
         });
@@ -162,8 +189,9 @@
         fill.innerText = `${pct}%`;
 
         renderGrafico(labels, dataBanca, dataCajas);
+        return true;
       } catch (e) {
-        console.error('Error cargando planilla:', e);
+        return false;
       }
     }
 
@@ -187,6 +215,7 @@
             x: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } },
             y: { type: 'linear', position: 'left', ticks: { color: '#10b981' }, grid: { color: '#334155' } },
             y1: { type: 'linear', position: 'right', ticks: { color: '#38bdf8' }, grid: { drawOnChartArea: false } }
+          }
         }
       });
     }
@@ -207,7 +236,7 @@
         saldoFinal: document.getElementById('saldoFinal').value,
         manos: document.getElementById('manos').value,
         notas: document.getElementById('notas').value,
-        password: document.getElementById('password').value
+        password: userPassword
       };
 
       try {
@@ -219,7 +248,7 @@
           document.getElementById('saldoFinal').value = '';
           document.getElementById('manos').value = '';
           document.getElementById('notas').value = '';
-          cargarDatos();
+          cargarDatos(userPassword);
         } else {
           msg.innerText = '❌ ' + data.message;
           msg.style.color = '#ef4444';
@@ -230,8 +259,7 @@
       btn.disabled = false; btn.innerText = 'Guardar Sesión';
     });
 
-    cargarDatos();
+    if (userPassword) cargarDatos(userPassword);
   </script>
 </body>
 </html>
-
