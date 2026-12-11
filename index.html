@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Poker Challenge Privado</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://jsdelivr.net"></script>
   <style>
     :root { --bg: #0b1120; --card: #1e293b; --text: #f8fafc; --accent: #10b981; --danger: #ef4444; --muted: #94a3b8; }
     body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
@@ -20,7 +20,8 @@
     .stat-box { background: #0f172a; padding: 15px; border-radius: 8px; text-align: center; border: 1px solid #1e293b; }
     .stat-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; }
     .stat-val { font-size: 1.45rem; font-weight: bold; margin-top: 6px; }
-    .pos { color: var(--accent); } .neg { color: var(--danger); }
+    .pos { color: var(--accent); }
+    .neg { color: var(--danger); }
     .progress-bar { background: #334155; border-radius: 999px; height: 24px; overflow: hidden; margin-top: 16px; }
     .progress-fill { background: linear-gradient(90deg, #059669, #10b981); height: 100%; width: 0%; transition: width 0.5s; text-align: center; font-size: 0.85rem; line-height: 24px; font-weight: bold; color: #000; }
     input, select, button.btn-main { width: 100%; padding: 10px; margin-top: 8px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: white; box-sizing: border-box; }
@@ -37,30 +38,30 @@
     .float-close { background: none; border: none; color: var(--muted); font-size: 1rem; cursor: pointer; padding: 0 4px; margin-left: 4px; }
     .float-close:hover { color: var(--danger); }
     .float-body { padding: 12px; }
-        .chart-box { position: relative; height: 280px; width: 100%; }
-    @media (max-width: 600px) {
-      .grid { grid-template-columns: 1fr 1fr; }
-      .stat-val { font-size: 1.2rem; }
-      .chart-box { height: 260px; }
-    }
-    .pos-tabs, .action-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; align-items: center; }
-    .pos-btn { background: #0f172a; color: var(--muted); border: 1px solid #334155; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 0.85rem; }
+    .chart-box { position: relative; height: 280px; width: 100%; }
+    .pos-tabs, .sit-tabs, .action-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; align-items: center; }
+    .pos-btn, .sit-btn { background: #0f172a; color: var(--muted); border: 1px solid #334155; padding: 6px 11px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 0.82rem; }
     .pos-btn.active { background: var(--accent); color: #000; border-color: var(--accent); }
+    .sit-btn.active { background: #38bdf8; color: #000; border-color: #38bdf8; }
+    .sit-btn.fish.active { background: #f59e0b; color: #000; border-color: #f59e0b; }
     .range-layout { display: grid; grid-template-columns: minmax(280px, 460px) 1fr; gap: 18px; align-items: start; }
     .range-grid { display: grid; grid-template-columns: repeat(13, 1fr); gap: 2px; background: #0f172a; padding: 4px; border-radius: 8px; border: 1px solid #334155; user-select: none; }
     .hand-cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 700; border-radius: 3px; cursor: pointer; background: #1e293b; color: #64748b; transition: transform 0.08s; }
     .hand-cell:hover { transform: scale(1.12); z-index: 2; box-shadow: 0 0 6px rgba(0,0,0,0.8); }
     .act-raise { background: #ef4444; color: #fff; }
     .act-3bet  { background: #f59e0b; color: #000; }
+    .act-4bet  { background: #a855f7; color: #fff; }
     .act-call  { background: #10b981; color: #000; }
     .act-mix   { background: #38bdf8; color: #000; }
     .act-fold  { background: #1e293b; color: #64748b; }
     .legend-dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
-    .legend-item { display: flex; align-items: center; justify-content: space-between; background: #0f172a; padding: 8px 12px; border-radius: 6px; margin-bottom: 6px; font-size: 0.85rem; border: 1px solid #1e293b; }
+    .legend-item { display: flex; align-items: center; justify-content: space-between; background: #0f172a; padding: 7px 12px; border-radius: 6px; margin-bottom: 6px; font-size: 0.83rem; border: 1px solid #1e293b; }
+    .tip-box { background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.35); color: #fde68a; padding: 10px 12px; border-radius: 8px; font-size: 0.82rem; margin-top: 8px; line-height: 1.4; }
     @media (max-width: 768px) { .range-layout { grid-template-columns: 1fr; } .hand-cell { font-size: 0.62rem; } }
-
+    @media (max-width: 600px) { .grid { grid-template-columns: 1fr 1fr; } .stat-val { font-size: 1.2rem; } .chart-box { height: 260px; } }
   </style>
 </head>
+
 <body>
   <div id="loginScreen" class="login-box">
     <h2 style="margin-top:0;">🔒 Acceso Privado</h2>
@@ -126,7 +127,7 @@
     </div>
     <div id="rangosPanel" class="card hidden">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-        <h3 style="margin:0;">🃏 Tablas de Rangos Preflop (6-Max)</h3>
+        <h3 style="margin:0;">🃏 Tablas Preflop Dinámicas (6-Max)</h3>
         <div style="display:flex; gap:6px;">
           <button class="btn-sec" id="btnEditRango" onclick="toggleEditRango()">✏️ Editar Rango</button>
           <button class="btn-sec" onclick="resetRangosDefault()">↺ Restablecer</button>
@@ -138,31 +139,41 @@
         <button class="pos-btn" onclick="seleccionarPosicion('MP')">MP / HJ</button>
         <button class="pos-btn" onclick="seleccionarPosicion('CO')">CO</button>
         <button class="pos-btn" onclick="seleccionarPosicion('BTN')">BTN</button>
-        <button class="pos-btn" onclick="seleccionarPosicion('SB')">SB (Open / 3B)</button>
-        <button class="pos-btn" onclick="seleccionarPosicion('BB')">BB (Defensa)</button>
+        <button class="pos-btn" onclick="seleccionarPosicion('SB')">SB</button>
+        <button class="pos-btn" onclick="seleccionarPosicion('BB')">BB</button>
+      </div>
+
+      <div class="sit-tabs" id="sitTabs">
+        <button class="sit-btn active" data-sit="RFI" onclick="seleccionarSituacion('RFI')">1. Open Raise (RFI)</button>
+        <button class="sit-btn" data-sit="VS_OPEN" onclick="seleccionarSituacion('VS_OPEN')">2. Vs Open (3-Bet / Call)</button>
+        <button class="sit-btn" data-sit="VS_3BET" onclick="seleccionarSituacion('VS_3BET')">3. Vs 3-Bet (4-Bet / Call)</button>
+        <button class="sit-btn fish" data-sit="VS_FISH" onclick="seleccionarSituacion('VS_FISH')">🐟 Adaptativo vs Fish</button>
       </div>
 
       <div id="brushBar" class="action-bar hidden">
-        <span style="font-size:0.8rem; color:var(--muted);">Pincel activo:</span>
-        <button class="pos-btn act-raise" onclick="setPincel('raise')">Open / Raise</button>
-        <button class="pos-btn act-3bet" onclick="setPincel('3bet')">3-Bet / Value</button>
+        <span style="font-size:0.8rem; color:var(--muted);">Pincel:</span>
+        <button class="pos-btn act-raise" onclick="setPincel('raise')">Open / Iso-Raise</button>
+        <button class="pos-btn act-3bet" onclick="setPincel('3bet')">3-Bet</button>
+        <button class="pos-btn act-4bet" onclick="setPincel('4bet')">4-Bet</button>
         <button class="pos-btn act-call" onclick="setPincel('call')">Call / Defensa</button>
         <button class="pos-btn act-mix" onclick="setPincel('mix')">Mix / Bluff</button>
-        <button class="pos-btn act-fold" onclick="setPincel('fold')">Fold (Borrar)</button>
+        <button class="pos-btn act-fold" onclick="setPincel('fold')">Fold</button>
       </div>
 
       <div class="range-layout">
         <div id="rangeGrid" class="range-grid"></div>
         <div>
           <div style="background:#0f172a; padding:12px; border-radius:8px; border:1px solid #334155; margin-bottom:10px;">
-            <div style="font-size:0.8rem; color:var(--muted);">POSICIÓN SELECCIONADA</div>
-            <div id="tituloPosicion" style="font-size:1.15rem; font-weight:bold; margin:4px 0;">UTG — Open Raise (RFI)</div>
-            <div id="descPosicion" style="font-size:0.85rem; color:var(--muted);">Apertura tight desde primera posición (~15%). Prioriza cartas altas y pares.</div>
+            <div style="font-size:0.78rem; color:var(--muted); text-transform:uppercase;">ESCENARIO ACTIVO</div>
+            <div id="tituloPosicion" style="font-size:1.1rem; font-weight:bold; margin:4px 0;">UTG — Open Raise (RFI)</div>
+            <div id="descPosicion" style="font-size:0.84rem; color:var(--muted);"></div>
+            <div id="tipPosicion" class="tip-box"></div>
           </div>
           <div id="rangeStats"></div>
         </div>
       </div>
     </div>
+
 
         <div class="card"><div class="chart-box"><canvas id="bankrollChart"></canvas></div></div>
 
@@ -483,44 +494,96 @@
       }
       btn.disabled = false; btn.innerText = 'Guardar Sesión';
     });
+       /* --- TABLAS DE RANGOS PREFLOP AVANZADAS (RFI / VS OPEN / VS 3BET / VS FISH) --- */
     const RANKS = ['A','K','Q','J','T','9','8','7','6','5','4','3','2'];
     let posActual = 'UTG';
+    let sitActual = 'RFI';
     let modoEdicionRango = false;
     let pincelActual = 'raise';
 
-    const INFO_POSICIONES = {
-      UTG: { titulo: 'UTG — Open Raise (RFI)', desc: 'Apertura tight desde primera posición (~15%). Prioriza cartas altas y pares.' },
-      MP:  { titulo: 'MP / HJ — Open Raise (RFI)', desc: 'Amplía pares medios, suited connectors altos y Ases suited (~19%).' },
-      CO:  { titulo: 'CO — Open Raise (RFI)', desc: 'Robo de ciegas con todos los pares, Ax suited y broadways (~27%).' },
-      BTN: { titulo: 'BTN — Open Raise (RFI)', desc: 'Posición más rentable (~43%). Presiona ciegas con amplio rango suited y conectado.' },
-      SB:  { titulo: 'SB — Open Raise / 3-Bet vs BTN', desc: 'Rojo: Open Raise vs BB | Naranja: 3-Bet agresivo | Verde: Call/Completar.' },
-      BB:  { titulo: 'BB — Defensa vs Open Raise', desc: 'Naranja: 3-Bet valor/bluff | Verde: Call estándar por pot odds | Azul: Mix.' }
-    };
-
-    const RANGOS_BASE = {
-      UTG: { raise: ['AA','KK','QQ','JJ','TT','99','88','77','AKs','AQs','AJs','ATs','A5s','A4s','KQs','KJs','KTs','QJs','QTs','JTs','T9s','AKo','AQo','AJo','KQo'] },
-      MP:  { raise: ['AA','KK','QQ','JJ','TT','99','88','77','66','AKs','AQs','AJs','ATs','A9s','A5s','A4s','A3s','KQs','KJs','KTs','K9s','QJs','QTs','JTs','T9s','98s','AKo','AQo','AJo','ATo','KQo','KJo'] },
-      CO:  { raise: ['AA','KK','QQ','JJ','TT','99','88','77','66','55','44','AKs','AQs','AJs','ATs','A9s','A8s','A7s','A6s','A5s','A4s','A3s','A2s','KQs','KJs','KTs','K9s','K8s','QJs','QTs','Q9s','JTs','J9s','T9s','T8s','98s','87s','76s','AKo','AQo','AJo','ATo','KQo','KJo','KTo','QJo','QTo','JTo'] },
-      BTN: { raise: ['AA','KK','QQ','JJ','TT','99','88','77','66','55','44','33','22','AKs','AQs','AJs','ATs','A9s','A8s','A7s','A6s','A5s','A4s','A3s','A2s','KQs','KJs','KTs','K9s','K8s','K7s','K6s','K5s','K4s','QJs','QTs','Q9s','Q8s','Q7s','Q6s','JTs','J9s','J8s','J7s','T9s','T8s','T7s','98s','97s','87s','86s','76s','75s','65s','64s','54s','AKo','AQo','AJo','ATo','A9o','A8o','A7o','A5o','KQo','KJo','KTo','K9o','QJo','QTo','Q9o','JTo','J9o','T9o'] },
-      SB:  {
-        '3bet': ['AA','KK','QQ','JJ','TT','AKs','AQs','AJs','A5s','A4s','KQs','AKo','AQo'],
-        raise:  ['99','88','77','66','55','44','33','22','ATs','A9s','A8s','A7s','A6s','A3s','A2s','KJs','KTs','K9s','K8s','QJs','QTs','Q9s','JTs','J9s','T9s','98s','87s','76s','65s','AJo','ATo','A9o','KQo','KJo','KTo','QJo','QTo','JTo']
+    const ESTRATEGIA_TEXTO = {
+      RFI: {
+        UTG: { desc: 'Apertura tight en mesa 6-Max (~15%).', tip: 'Priorizá manos que dominen postflop. Evitá suited connectors bajos si hay agresivos detrás.' },
+        MP:  { desc: 'Apertura media (~19%). Incorpora 66, A9s, A3s, K9s, 98s y ATo/KJo.', tip: 'Si BTN o BB son muy pasivos, podés abrir todos los pares (22+) y Ax suited.' },
+        CO:  { desc: 'Robo de ciegas (~27%). Todos los pares, Ax suited y broadways.', tip: 'Observá el fold-to-steal de BTN y ciegas antes de abrir los combos más marginales.' },
+        BTN: { desc: 'Posición más rentable (~43%). Presión constante sobre SB y BB.', tip: 'Con posición absoluta postflop podés abrir casi cualquier par, suited king y conectores.' },
+        SB:  { desc: 'Guerra de ciegas vs BB (~42%). Estrategia de Open Raise o Fold.', tip: 'Subí a 3bb para quitarle odds implícitas a BB; evitá completar (limp) salvo estrategia específica.' },
+        BB:  { desc: 'En BB no hay Open Raise directo (ya pusiste la ciega grande).', tip: 'Cambiá a "2. Vs Open" para ver tu defensa contra robos, o "4. Vs Fish" si limpearon.' }
       },
-      BB:  {
-        '3bet': ['AA','KK','QQ','JJ','TT','AKs','AQs','AJs','A5s','A4s','KQs','AKo','AQo'],
-        call:   ['99','88','77','66','55','44','33','22','ATs','A9s','A8s','A7s','A6s','A3s','A2s','KJs','KTs','K9s','K8s','K7s','QJs','QTs','Q9s','Q8s','JTs','J9s','J8s','T9s','T8s','98s','97s','87s','76s','65s','54s','AJo','ATo','A9o','KQo','KJo','KTo','QJo','QTo','JTo'],
-        mix:    ['K6s','K5s','Q7s','J7s','T7s','86s','75s','64s','53s','43s','A8o','K9o','Q9o','J9o','T9o']
+      VS_OPEN: {
+        UTG: { desc: 'En UTG nadie abre antes que vos.', tip: 'Usá la pestaña Open Raise (RFI) o Vs 3-Bet.' },
+        MP:  { desc: 'Vs Open de UTG: rango muy selectivo (~9%).', tip: '3-Bet lineal con QQ+, AK y bluffs con A5s/A4s. Cold call solo con pares medios y AQs/KQs.' },
+        CO:  { desc: 'Vs Open de UTG/MP: 3-Bet polarizado o lineal (~12%).', tip: '3-Beteá QQ+, AK, AQs y bloqueadores A5s-A4s; pagá con TT-77 y broadways suited.' },
+        BTN: { desc: 'Vs Open de EP/MP/CO: mejor posición de la mesa (~18%).', tip: '3-Beteá por valor (JJ+, AK, AQs) + bluffs suited (A5s-A2s, K9s, Q9s, 76s) y pagá pares medios.' },
+        SB:  { desc: 'Vs Open (especialmente CO/BTN): estrategia 3-Bet o Fold (~15%).', tip: 'Al jugar sin posición todo el postflop, evitá cold-callear manos dominadas; 3-beteá a 3.5x-4x.' },
+        BB:  { desc: 'Defensa de BB vs Open: amplio rango por pot odds (~36%).', tip: '3-Beteá valor fuerte + bluffs suited bajos (A5s-A2s, K6s-K5s, 65s) y defendé casi todo lo suited.' }
+      },
+      VS_3BET: {
+        UTG: { desc: 'Defensa de tu Open UTG vs 3-Bet (~45% de tu rango de apertura).', tip: '4-Bet valor con KK+, AKs (y AKo/QQ en mix). Pagá con JJ-88, AQs, AJs, KQs.' },
+        MP:  { desc: 'Defensa de Open MP vs 3-Bet.', tip: '4-Beteá QQ+, AK y agregá A5s como bluff; pagá con JJ-77, AQs, AJs, KQs, QJs.' },
+        CO:  { desc: 'Defensa de Open CO vs 3-Bet (especialmente de BTN/Blinds).', tip: '4-Beteá JJ+, AK, AQs y bluffs A5s-A4s / KQo; pagá pares 66-TT y suited broadways.' },
+        BTN: { desc: 'Defensa de Open BTN vs 3-Bet de SB/BB (con posición postflop).', tip: '4-Beteá TT+, AQ+, A5s-A4s, KJo/KQo como bloqueadores; pagá amplio con posición.' },
+        SB:  { desc: 'Defensa de Open SB vs 3-Bet de BB.', tip: '4-Beteá JJ+, AK, AQs y bluffs A5s-A3s; foldeá manos offsuit débiles sin posición.' },
+        BB:  { desc: 'Vs 4-Bet (después de tu 3-Bet desde BB).', tip: '5-Bet All-in con QQ+, AKs/AKo; pagá con JJ, AQs y suited connectors si el 4-bet es corto.' }
+      },
+      VS_FISH: {
+        UTG: { desc: '🐟 Mesa con Fish en ciegas o detrás: rango lineal cargado de valor.', tip: 'Abrí más broadways offsuit (ATo, KJo, QJo) y eliminá bluffs finos; no van a foldear.' },
+        MP:  { desc: '🐟 Iso-Raise o apertura contra recreacionales pasivos.', tip: 'Subí tamaño de open/iso (3.5bb - 4bb + 1bb por limper) con manos que hagan Top Pair fuerte.' },
+        CO:  { desc: '🐟 Aislamiento (Iso-Raise) y 3-Bet lineal por valor vs Fish.', tip: '3-Beteá por valor ampliado: 88+, AJo+, KQo, A9s+, KTs+, QTs+. Nunca 3-betees basura de farol.' },
+        BTN: { desc: '🐟 Máxima explotación con posición contra Fish (Iso-Raise amplio).', tip: 'Aislá con casi cualquier Broadway, Ax y pares para jugar botes grandes con posición.' },
+        SB:  { desc: '🐟 Iso-Raise grande desde SB vs Limp de Fish (4bb - 5bb).', tip: 'Castigá sus limps con manos altas que conecten Top Pair bueno; evitá faroles puros.' },
+        BB:  { desc: '🐟 Iso-Raise desde BB vs Limpers o 3-Bet por valor vs Open de Fish.', tip: 'Con manos fuertes (99+, ATo+, KJo+, A9s+, KTs+) subí grande; con manos especulativas check gratis.' }
       }
     };
-
-    let rangosGuardados = JSON.parse(localStorage.getItem('poker_rangos_v1')) || construirRangosIniciales();
+    const RANGOS_DEFAULT = {
+      RFI: {
+        UTG: { raise: ['AA','KK','QQ','JJ','TT','99','88','77','AKs','AQs','AJs','ATs','A5s','A4s','KQs','KJs','KTs','QJs','QTs','JTs','T9s','AKo','AQo','AJo','KQo'] },
+        MP:  { raise: ['AA','KK','QQ','JJ','TT','99','88','77','66','AKs','AQs','AJs','ATs','A9s','A5s','A4s','A3s','KQs','KJs','KTs','K9s','QJs','QTs','JTs','T9s','98s','AKo','AQo','AJo','ATo','KQo','KJo'] },
+        CO:  { raise: ['AA','KK','QQ','JJ','TT','99','88','77','66','55','44','AKs','AQs','AJs','ATs','A9s','A8s','A7s','A6s','A5s','A4s','A3s','A2s','KQs','KJs','KTs','K9s','K8s','QJs','QTs','Q9s','JTs','J9s','T9s','T8s','98s','87s','76s','AKo','AQo','AJo','ATo','KQo','KJo','KTo','QJo','QTo','JTo'] },
+        BTN: { raise: ['AA','KK','QQ','JJ','TT','99','88','77','66','55','44','33','22','AKs','AQs','AJs','ATs','A9s','A8s','A7s','A6s','A5s','A4s','A3s','A2s','KQs','KJs','KTs','K9s','K8s','K7s','K6s','K5s','K4s','QJs','QTs','Q9s','Q8s','Q7s','Q6s','JTs','J9s','J8s','J7s','T9s','T8s','T7s','98s','97s','87s','86s','76s','75s','65s','64s','54s','AKo','AQo','AJo','ATo','A9o','A8o','A7o','A5o','KQo','KJo','KTo','K9o','QJo','QTo','Q9o','JTo','J9o','T9o'] },
+        SB:  { raise: ['AA','KK','QQ','JJ','TT','99','88','77','66','55','44','33','22','AKs','AQs','AJs','ATs','A9s','A8s','A7s','A6s','A5s','A4s','A3s','A2s','KQs','KJs','KTs','K9s','K8s','K7s','K6s','K5s','QJs','QTs','Q9s','Q8s','Q7s','JTs','J9s','J8s','T9s','T8s','98s','97s','87s','76s','65s','54s','AKo','AQo','AJo','ATo','A9o','A8o','A7o','KQo','KJo','KTo','K9o','QJo','QTo','Q9o','JTo','J9o','T9o'] },
+        BB:  {}
+      },
+      VS_OPEN: {
+        UTG: {},
+        MP:  { '3bet': ['AA','KK','QQ','AKs','AKo'], mix: ['A5s','A4s'], call: ['JJ','TT','99','88','77','AQs','AJs','KQs','QJs','JTs'] },
+        CO:  { '3bet': ['AA','KK','QQ','JJ','AKs','AQs','AKo'], mix: ['A5s','A4s','KTs','QTs'], call: ['TT','99','88','77','66','AJs','ATs','KQs','KJs','QJs','JTs','T9s','98s','AQo'] },
+        BTN: { '3bet': ['AA','KK','QQ','JJ','AKs','AQs','AKo','AQo'], mix: ['A5s','A4s','A3s','A2s','K9s','Q9s','87s','76s'], call: ['TT','99','88','77','66','55','AJs','ATs','A9s','KQs','KJs','KTs','QJs','QTs','JTs','J9s','T9s','98s','AJo','KQo'] },
+        SB:  { '3bet': ['AA','KK','QQ','JJ','TT','AKs','AQs','AJs','KQs','AKo','AQo'], mix: ['A5s','A4s','A3s','KJs','QJs','JTs','AJo','KQo'], call: ['99','88','77','ATs','T9s','98s'] },
+        BB:  {
+          '3bet': ['AA','KK','QQ','JJ','TT','AKs','AQs','AJs','KQs','AKo','AQo'],
+          mix:    ['A5s','A4s','A3s','A2s','K6s','K5s','Q7s','J7s','T7s','75s','64s','53s','KQo','AJo'],
+          call:   ['99','88','77','66','55','44','33','22','ATs','A9s','A8s','A7s','A6s','KJs','KTs','K9s','K8s','K7s','QJs','QTs','Q9s','Q8s','JTs','J9s','J8s','T9s','T8s','98s','97s','87s','86s','76s','65s','54s','ATo','A9o','A8o','KJo','KTo','K9o','QJo','QTo','Q9o','JTo','J9o','T9o']
+        }
+      },
+      VS_3BET: {
+        UTG: { '4bet': ['AA','KK','AKs'], mix: ['QQ','AKo','A5s'], call: ['JJ','TT','99','88','AQs','AJs','KQs'] },
+        MP:  { '4bet': ['AA','KK','QQ','AKs','AKo'], mix: ['A5s','A4s'], call: ['JJ','TT','99','88','77','AQs','AJs','ATs','KQs','KJs','QJs'] },
+        CO:  { '4bet': ['AA','KK','QQ','JJ','AKs','AQs','AKo'], mix: ['A5s','A4s','KQo'], call: ['TT','99','88','77','66','AJs','ATs','KQs','KJs','QJs','JTs','T9s','AQo'] },
+        BTN: { '4bet': ['AA','KK','QQ','JJ','TT','AKs','AQs','AKo','AQo'], mix: ['A5s','A4s','A3s','KQo','KJo','AJo'], call: ['99','88','77','66','55','AJs','ATs','A9s','KQs','KJs','KTs','QJs','QTs','JTs','J9s','T9s','98s','87s'] },
+        SB:  { '4bet': ['AA','KK','QQ','JJ','AKs','AQs','AKo'], mix: ['A5s','A4s','A3s','KQo'], call: ['TT','99','88','77','AJs','ATs','KQs','KJs','QJs','JTs','AQo'] },
+        BB:  { '4bet': ['AA','KK','QQ','AKs','AKo'], mix: ['A5s'], call: ['JJ','TT','AQs','KQs'] }
+      },
+      VS_FISH: {
+        UTG: { raise: ['AA','KK','QQ','JJ','TT','99','88','77','66','AKs','AQs','AJs','ATs','A9s','A8s','KQs','KJs','KTs','QJs','QTs','JTs','T9s','AKo','AQo','AJo','ATo','KQo','KJo','QJo'] },
+        MP:  { raise: ['AA','KK','QQ','JJ','TT','99','88','77','66','55','AKs','AQs','AJs','ATs','A9s','A8s','A7s','A5s','KQs','KJs','KTs','K9s','QJs','QTs','Q9s','JTs','J9s','T9s','98s','AKo','AQo','AJo','ATo','A9o','KQo','KJo','KTo','QJo','QTo','JTo'] },
+        CO:  { '3bet': ['AA','KK','QQ','JJ','TT','99','88','AKs','AQs','AJs','ATs','A9s','KQs','KJs','KTs','QJs','QTs','JTs','AKo','AQo','AJo','ATo','KQo','KJo'], raise: ['77','66','55','44','33','22','A8s','A7s','A6s','A5s','A4s','A3s','A2s','K9s','K8s','Q9s','J9s','T9s','98s','87s','76s','A9o','KTo','QJo','QTo','JTo'] },
+        BTN: { '3bet': ['AA','KK','QQ','JJ','TT','99','88','77','AKs','AQs','AJs','ATs','A9s','A8s','KQs','KJs','KTs','K9s','QJs','QTs','Q9s','JTs','J9s','T9s','AKo','AQo','AJo','ATo','A9o','KQo','KJo','KTo','QJo','QTo','JTo'], raise: ['66','55','44','33','22','A7s','A6s','A5s','A4s','A3s','A2s','K8s','K7s','K6s','Q8s','J8s','T8s','98s','97s','87s','76s','65s','54s','A8o','A7o','K9o','Q9o','J9o','T9o'] },
+        SB:  { '3bet': ['AA','KK','QQ','JJ','TT','99','88','AKs','AQs','AJs','ATs','A9s','KQs','KJs','KTs','QJs','QTs','JTs','AKo','AQo','AJo','ATo','KQo','KJo'], raise: ['77','66','55','44','33','22','A8s','A7s','A6s','A5s','A4s','A3s','A2s','K9s','K8s','Q9s','J9s','T9s','98s','87s','76s','A9o','KTo','QJo','QTo','JTo'] },
+        BB:  { '3bet': ['AA','KK','QQ','JJ','TT','99','AKs','AQs','AJs','ATs','KQs','KJs','QJs','AKo','AQo','AJo','KQo'], raise: ['88','77','A9s','A8s','KTs','K9s','QTs','Q9s','JTs','J9s','T9s','ATo','KJo','KTo','QJo'] }
+      }
+    };
+    let rangosGuardados = JSON.parse(localStorage.getItem('poker_rangos_v2')) || construirRangosIniciales();
 
     function construirRangosIniciales() {
       const res = {};
-      Object.keys(RANGOS_BASE).forEach(pos => {
-        res[pos] = {};
-        Object.entries(RANGOS_BASE[pos]).forEach(([accion, lista]) => {
-          lista.forEach(mano => { res[pos][mano] = accion; });
+      Object.keys(RANGOS_DEFAULT).forEach(sit => {
+        res[sit] = {};
+        Object.keys(RANGOS_DEFAULT[sit]).forEach(pos => {
+          res[sit][pos] = {};
+          Object.entries(RANGOS_DEFAULT[sit][pos]).forEach(([accion, lista]) => {
+            lista.forEach(mano => { res[sit][pos][mano] = accion; });
+          });
         });
       });
       return res;
@@ -547,23 +610,64 @@
       document.querySelectorAll('#posTabs .pos-btn').forEach(b => {
         b.classList.toggle('active', b.innerText.startsWith(pos));
       });
-      document.getElementById('tituloPosicion').innerText = INFO_POSICIONES[pos].titulo;
-      document.getElementById('descPosicion').innerText = INFO_POSICIONES[pos].desc;
+      renderMatrizRangos();
+    }
+
+    function seleccionarSituacion(sit) {
+      sitActual = sit;
+      document.querySelectorAll('#sitTabs .sit-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.sit === sit);
+      });
       renderMatrizRangos();
     }
 
     function resetRangosDefault() {
-      if (!confirm('¿Restablecer todas las tablas de posiciones a los valores por defecto?')) return;
+      if (!confirm('¿Restablecer todas las tablas y situaciones a los valores por defecto?')) return;
       rangosGuardados = construirRangosIniciales();
-      localStorage.setItem('poker_rangos_v1', JSON.stringify(rangosGuardados));
+      localStorage.setItem('poker_rangos_v2', JSON.stringify(rangosGuardados));
       renderMatrizRangos();
     }
 
+    function agregarFilaLeyenda(contenedor, color, nombre, combos, esTotal) {
+      const fila = document.createElement('div');
+      fila.className = 'legend-item';
+      if (esTotal) {
+        fila.style.borderColor = '#475569';
+        fila.style.marginTop = '8px';
+      }
+      const izq = document.createElement('span');
+      if (color) {
+        const dot = document.createElement('span');
+        dot.className = 'legend-dot';
+        dot.style.background = color;
+        izq.appendChild(dot);
+      }
+      izq.appendChild(document.createTextNode(nombre));
+
+      const der = document.createElement('strong');
+      if (esTotal) der.className = 'pos';
+      const pct = ((combos / 1326) * 100).toFixed(1);
+      der.innerText = esTotal ? `${combos} / 1326 (${pct}%)` : `${combos} combos (${pct}%)`;
+
+      fila.appendChild(izq);
+      fila.appendChild(der);
+      contenedor.appendChild(fila);
+    }
+
     function renderMatrizRangos() {
+      const nombresSit = { RFI: 'Open Raise (RFI)', VS_OPEN: 'Vs Open (3-Bet / Call)', VS_3BET: 'Vs 3-Bet (4-Bet / Call)', VS_FISH: '🐟 Adaptativo vs Fish' };
+      document.getElementById('tituloPosicion').innerText = `${posActual} — ${nombresSit[sitActual]}`;
+      const info = (ESTRATEGIA_TEXTO[sitActual] && ESTRATEGIA_TEXTO[sitActual][posActual]) || { desc: '', tip: '' };
+      document.getElementById('descPosicion').innerText = info.desc;
+      document.getElementById('tipPosicion').innerText = '💡 ' + info.tip;
+
       const grid = document.getElementById('rangeGrid');
       grid.innerHTML = '';
-      const mapa = rangosGuardados[posActual] || {};
-      const conteo = { raise: 0, '3bet': 0, call: 0, mix: 0 };
+      if (!rangosGuardados[sitActual]) rangosGuardados[sitActual] = {};
+      if (!rangosGuardados[sitActual][posActual]) rangosGuardados[sitActual][posActual] = {};
+
+      const mapa = rangosGuardados[sitActual][posActual];
+      const conteo = { raise: 0, '3bet': 0, '4bet': 0, call: 0, mix: 0 };
 
       for (let i = 0; i < 13; i++) {
         for (let j = 0; j < 13; j++) {
@@ -580,32 +684,25 @@
           cell.innerText = mano;
           cell.onclick = () => {
             if (!modoEdicionRango) return;
-            if (pincelActual === 'fold') delete rangosGuardados[posActual][mano];
-            else rangosGuardados[posActual][mano] = pincelActual;
-            localStorage.setItem('poker_rangos_v1', JSON.stringify(rangosGuardados));
+            if (pincelActual === 'fold') delete rangosGuardados[sitActual][posActual][mano];
+            else rangosGuardados[sitActual][posActual][mano] = pincelActual;
+            localStorage.setItem('poker_rangos_v2', JSON.stringify(rangosGuardados));
             renderMatrizRangos();
           };
           grid.appendChild(cell);
         }
       }
 
-      const totalJugadas = conteo.raise + conteo['3bet'] + conteo.call + conteo.mix;
-      const pctTotal = ((totalJugadas / 1326) * 100).toFixed(1);
-      const itemHtml = (color, nombre, c) => `
-        <div class="legend-item">
-          <span><span class="legend-dot" style="background:${color};"></span>${nombre}</span>
-          <strong>${c} combos (${((c / 1326) * 100).toFixed(1)}%)</strong>
-        </div>`;
+      const statsBox = document.getElementById('rangeStats');
+      statsBox.innerHTML = '';
+      agregarFilaLeyenda(statsBox, '#ef4444', 'Open / Iso-Raise', conteo.raise, false);
+      agregarFilaLeyenda(statsBox, '#f59e0b', '3-Bet', conteo['3bet'], false);
+      agregarFilaLeyenda(statsBox, '#a855f7', '4-Bet', conteo['4bet'], false);
+      agregarFilaLeyenda(statsBox, '#10b981', 'Call / Defensa', conteo.call, false);
+      agregarFilaLeyenda(statsBox, '#38bdf8', 'Mix / Bluff', conteo.mix, false);
 
-      document.getElementById('rangeStats').innerHTML = `
-        ${itemHtml('#ef4444', 'Open / Raise', conteo.raise)}
-        ${itemHtml('#f59e0b', '3-Bet / Value', conteo['3bet'])}
-        ${itemHtml('#10b981', 'Call / Defensa', conteo.call)}
-        ${itemHtml('#38bdf8', 'Mix / Bluff', conteo.mix)}
-        <div class="legend-item" style="border-color:#475569; margin-top:10px;">
-          <span>Total Rango Activo</span>
-          <strong class="pos">${totalJugadas} / 1326 (${pctTotal}%)</strong>
-        </div>`;
+      const totalJugadas = conteo.raise + conteo['3bet'] + conteo['4bet'] + conteo.call + conteo.mix;
+      agregarFilaLeyenda(statsBox, null, 'Total Rango Activo', totalJugadas, true);
     }
 
     if (userPassword) cargarDatos(userPassword);
