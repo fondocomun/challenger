@@ -390,15 +390,28 @@
         btn.innerText = 'Crear mi Base de Datos en Drive';
       }
     });
-    async function cargarDatosDesdeSheet() {
+        async function cargarDatosDesdeSheet() {
       const res = await apiFetch(`${SHEETS_API}/${spreadsheetId}/values:batchGet?ranges=Config!A2:B10&ranges=Sesiones!A2:M1000`);
       const ranges = res.valueRanges || [];
       const cfgRows = (ranges[0] && ranges[0].values) || [];
       const sesRows = (ranges[1] && ranges[1].values) || [];
 
+      const parseNum = (v) => {
+        if (typeof v === 'number') return v;
+        if (!v) return 0;
+        let s = String(v).replace(/[^0-9.,-]/g, '').trim();
+        if (s.includes(',') && s.includes('.')) {
+          s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+        } else if (s.includes(',')) {
+          const parts = s.split(',');
+          s = parts[parts.length - 1].length === 2 ? s.replace(',', '.') : s.replace(/,/g, '');
+        }
+        return Number(s) || 0;
+      };
+
       cfgRows.forEach(r => {
-        if (r[0] === 'BancaInicial') BANCA_INICIAL = Number(r[1]) || 0;
-        if (r[0] === 'Meta') META_BANCA = Number(r[1]) || 200000;
+        if (r[0] === 'BancaInicial') BANCA_INICIAL = parseNum(r[1]);
+        if (r[0] === 'Meta') META_BANCA = parseNum(r[1]) || 200000;
       });
 
       document.getElementById('loginScreen').classList.add('hidden');
@@ -420,17 +433,17 @@
       sesRows.forEach(r => {
         if (!r[0] && !r[6]) return;
         const fecha = r[0] || '';
-        const mesas = Number(r[3]) || 1;
-        const saldoInicial = Number(r[4]) || bancaAcum;
-        const recargas = Number(r[5]) || 0;
-        const saldoFinal = Number(r[6]) || 0;
-        const valorCaja = Number(r[12]) || 5000;
-        const resultadoNeto = r[7] !== undefined && r[7] !== '' ? Number(r[7]) : (saldoFinal - saldoInicial - recargas);
-        const resultadoCajas = r[8] !== undefined && r[8] !== '' ? Number(r[8]) : (resultadoNeto / valorCaja);
+        const mesas = parseNum(r[3]) || 1;
+        const saldoInicial = r[4] !== undefined && r[4] !== '' ? parseNum(r[4]) : bancaAcum;
+        const recargas = parseNum(r[5]);
+        const saldoFinal = parseNum(r[6]);
+        const valorCaja = parseNum(r[12]) || 5000;
+        const resultadoNeto = r[7] !== undefined && r[7] !== '' ? parseNum(r[7]) : (saldoFinal - saldoInicial - recargas);
+        const resultadoCajas = r[8] !== undefined && r[8] !== '' ? parseNum(r[8]) : (resultadoNeto / valorCaja);
 
         bancaAcum = saldoFinal;
         cajasAcum += resultadoCajas;
-        const manos = Number(r[10]) || 0;
+        const manos = parseNum(r[10]);
         totalManos += manos;
         const notas = r[11] || '';
 
@@ -479,6 +492,7 @@
       renderGrafico(labels, dataBanca, dataCajas);
       dibujarEstiloPT4(sesiones);
     }
+
 
     async function editarMeta() {
       const entrada = prompt('Ingresá el nuevo monto de la Meta Challenge ($):', META_BANCA);
