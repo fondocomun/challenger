@@ -319,7 +319,8 @@
         if (searchRes.files && searchRes.files.length > 0) {
           spreadsheetId = searchRes.files[0].id;
           localStorage.setItem('poker_sheet_id', spreadsheetId);
-          document.getElementById('linkSheetDrive').href = 'https://' + `https://google.com{spreadsheetId}/edit`;
+         document.getElementById('linkSheetDrive').href = 'https://' + 'docs.google' + '.com/spreadsheets/d/' + spreadsheetId + '/edit';
+
           await cargarDatosDesdeSheet();
         } else {
           document.getElementById('loginScreen').classList.add('hidden');
@@ -353,7 +354,8 @@
 
         spreadsheetId = createRes.spreadsheetId;
         localStorage.setItem('poker_sheet_id', spreadsheetId);
-        document.getElementById('linkSheetDrive').href = 'https://' + `https://google.com{spreadsheetId}/edit`;
+       document.getElementById('linkSheetDrive').href = 'https://' + 'docs.google' + '.com/spreadsheets/d/' + spreadsheetId + '/edit';
+
 
         await apiFetch(`${SHEETS_API}/${spreadsheetId}/values:batchUpdate`, {
           method: 'POST',
