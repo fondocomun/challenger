@@ -142,7 +142,6 @@
       '4B_MP_BTN': { titulo: '🛡️ MP 4-Bet vs 3B de BTN', sizing: '2.5x OOP', tip: 'Defendé contra el 3-Bet de BTN con valor y bloqueadores.', rangos: { '4bcall': ['AA','KK','QQ','AKs','AKo'], '4bfold': ['A5s','A4s','KJs'], call: ['JJ','TT','99','AQs','AJs','KQs'] } },
       '4B_MP_SB': { titulo: '🛡️ MP 4-Bet vs 3B de SB', sizing: '2.2x IP', tip: 'Con posición pagá amplio y 4-betea polarizado.', rangos: { '4bcall': ['AA','KK','QQ','AKs','AKo'], '4bfold': ['A5s','A4s'], call: ['JJ','TT','99','88','AQs','AJs','ATs','KQs','KJs','QJs'] } },
       '4B_MP_BB': { titulo: '🛡️ MP 4-Bet vs 3B de BB', sizing: '2.2x IP', tip: 'Con posición pagás bien contra el 3-Bet polarizado de BB.', rangos: { '4bcall': ['AA','KK','QQ','AKs','AKo'], '4bfold': ['A5s','A4s'], call: ['JJ','TT','99','88','AQs','AJs','ATs','KQs','KJs','QJs'] } },
-
       OR_CO: { titulo: '🚀 Open Raise CO (27%)', sizing: '2.2bb - 2.5bb', tip: 'Excelente posición para robar ciegas con posición.', rangos: { raise: ['AA','KK','QQ','JJ','TT','99','88','77','66','55','44','33','22','AKs','AQs','AJs','ATs','A9s','A8s','A7s','A6s','A5s','A4s','A3s','A2s','KQs','KJs','KTs','K9s','K8s','QJs','QTs','Q9s','Q8s','JTs','J9s','J8s','T9s','T8s','98s','87s','76s','AKo','AQo','AJo','ATo','A9o','KQo','KJo','KTo','QJo','QTo','JTo'] } },
       '3B_CO_UTG': { titulo: '⚔️ CO vs Open EP', sizing: '3x IP (7.5bb)', tip: 'Respetá EP; 3-bet polarizado y cold call con pares medios.', rangos: { push: ['AA','KK'], '3bcall': ['QQ','AKs','AKo'], '3bfold': ['A5s','A4s','KQs','QJs'], call: ['JJ','TT','99','88','AQs','AJs','ATs'] } },
       '3B_CO_MP': { titulo: '⚔️ CO vs Open MP', sizing: '3x IP (7.5bb)', tip: 'Ampliá 3-bet bluff con ases suited bajos y broadways.', rangos: { push: ['AA','KK'], '3bcall': ['QQ','JJ','AKs','AKo'], '3bfold': ['A5s','A4s','A3s','KJs','QJs','JTs'], call: ['TT','99','88','77','AQs','AJs','ATs','KQs'] } },
@@ -156,13 +155,10 @@
       '3B_BTN_CO': { titulo: '⚔️ BTN vs Open CO', sizing: '3x IP (7.5bb)', tip: 'Guerra de posición: 3-betea amplio por valor y bluff.', rangos: { push: ['AA','KK'], '3bcall': ['QQ','JJ','TT','AKs','AQs','AKo'], '3bfold': ['A5s','A4s','A3s','A2s','KTs','K9s','QTs','J9s','T9s','98s','87s','AQo','KQo'], call: ['99','88','77','66','55','AJs','ATs','A9s','KQs','KJs','QJs','JTs'] } },
       '4B_BTN_SB': { titulo: '🛡️ BTN 4-Bet vs 3B de SB', sizing: '2.2x IP', tip: 'Tenés posición absoluta: defendé muy amplio pagando IP y 4-beteando.', rangos: { '4bcall': ['AA','KK','QQ','JJ','AKs','AKo'], '4bfold': ['A5s','A4s','A3s','K9s','Q9s','ATo','KJo'], call: ['TT','99','88','77','66','AQs','AJs','ATs','A9s','KQs','KJs','KTs','QJs','QTs','JTs','T9s','98s','87s','AQo','AJo','KQo'] } },
       '4B_BTN_BB': { titulo: '🛡️ BTN 4-Bet vs 3B de BB', sizing: '2.2x IP', tip: 'Tenés posición sobre BB: pagá amplio IP y 4-betea valor + bluffs.', rangos: { '4bcall': ['AA','KK','QQ','JJ','AKs','AKo'], '4bfold': ['A5s','A4s','A3s','K9s','Q9s','ATo','KJo'], call: ['TT','99','88','77','66','AQs','AJs','ATs','A9s','KQs','KJs','KTs','QJs','QTs','JTs','T9s','98s','87s','AQo','AJo','KQo'] } },
-
       OR_SB: { titulo: '🚀 Open Raise SB (42%)', sizing: '2.5bb - 3bb', tip: 'Subí a 3bb para negar odds a la BB.', rangos: { raise: ['AA','KK','QQ','JJ','TT','99','88','77','66','55','44','33','22','AKs','AQs','AJs','ATs','A9s','A8s','A7s','A6s','A5s','A4s','A3s','A2s','KQs','KJs','KTs','K9s','K8s','K7s','K6s','K5s','QJs','QTs','Q9s','Q8s','Q7s','JTs','J9s','J8s','J7s','T9s','T8s','98s','97s','87s','86s','76s','65s','54s','AKo','AQo','AJo','ATo','A9o','A8o','KQo','KJo','KTo','K9o','QJo','QTo','JTo'] } },
       '3B_SB_UTG': { titulo: '⚔️ SB vs Open EP', sizing: '4x OOP (10bb)', tip: 'Sin posición jugá 3-Bet o Fold (0% Cold Call).', rangos: { push: ['AA','KK'], '3bcall': ['QQ','AKs','AKo'], '3bfold': ['A5s','A4s','AQs','KQs'] } },
       '3B_SB_MP': { titulo: '⚔️ SB vs Open MP', sizing: '4x OOP (10bb)', tip: 'Estrategia pura 3-Bet o Fold desde SB.', rangos: { push: ['AA','KK','QQ'], '3bcall': ['JJ','AKs','AQs','AKo'], '3bfold': ['A5s','A4s','AJs','KQs','KJs','QJs'] } },
       '3B_SB_CO': { titulo: '⚔️ SB vs Open CO', sizing: '4x OOP (10bb)', tip: 'Sin posición jugá 3-Bet o Fold (0% Cold Call).', rangos: { push: ['AA','KK','QQ'], '3bcall': ['JJ','TT','AKs','AQs','AKo'], '3bfold': ['A5s','A4s','A3s','AJs','ATs','KQs','KJs','QJs','JTs','T9s','AQo','KQo'] } },
-      '3B_SB_BTN': { titulo: '⚔️ SB vs Open BTN', sizing: '4x OOP (10bb - 11bb)', tip: 'Castigá el robo amplio de BTN con 3-Bet lineal fuerte.', rangos: { push: ['AA','KK','QQ','JJ'], '3bcall': ['TT','99','AKs','AQs','AJs','AKo','AQo'], '3bfold': ['88','77','ATs','A9s','A5s','A4s','A3s','KQs','KJs','KTs','QJs','QTs','JTs','T9s','98s','AJo','KQo'] } },
-      '4B_SB_BB': { titulo: '🛡️ SB 4-Bet vs 3B de BB', sizing: '2.5x OOP (22bb)', tip: 'Guerra de ciegas OOP: 4-betea valor (TT+, AQ+, KQs) y bluffs.', rangos: { '4bcall': ['AA','KK','QQ','JJ','TT','AKs','AQs','AKo'], '4bfold': ['A5s','A4s','A3s','K9s','Q9s','ATo','KJo'], call: ['99','88','77','AJs','ATs','KQs','KJs','QJs','JTs','AQo'] } },
       '3B_SB_BTN': { titulo: '⚔️ SB vs Open BTN', sizing: '4x OOP (10bb - 11bb)', tip: 'Castigá el robo amplio de BTN con 3-Bet lineal fuerte.', rangos: { push: ['AA','KK','QQ','JJ'], '3bcall': ['TT','99','AKs','AQs','AJs','AKo','AQo'], '3bfold': ['88','77','ATs','A9s','A5s','A4s','A3s','KQs','KJs','KTs','QJs','QTs','JTs','T9s','98s','AJo','KQo'] } },
       '4B_SB_BB': { titulo: '🛡️ SB 4-Bet vs 3B de BB', sizing: '2.5x OOP (22bb)', tip: 'Guerra de ciegas OOP: 4-betea valor (TT+, AQ+, KQs) y bluffs.', rangos: { '4bcall': ['AA','KK','QQ','JJ','TT','AKs','AQs','AKo'], '4bfold': ['A5s','A4s','A3s','K9s','Q9s','ATo','KJo'], call: ['99','88','77','AJs','ATs','KQs','KJs','QJs','JTs','AQo'] } },
 
@@ -171,6 +167,7 @@
       BB_VS_CO: { titulo: '🛡️ Defensa BB vs CO', sizing: '3-Bet: 4.5x OOP (11bb)', tip: 'Defendé amplio; 3-betea valor fuerte + bluffs con bloqueadores.', rangos: { push: ['AA','KK','QQ'], '3bcall': ['JJ','AKs','AQs','AKo'], '3bfold': ['A5s','A4s','A3s','A2s','K9s','Q9s','J9s','T8s','97s','86s','75s','KQo','AJo'], call: ['TT','99','88','77','66','55','44','33','22','AJs','ATs','A9s','A8s','A7s','A6s','KQs','KJs','KTs','K8s','K7s','QJs','QTs','Q8s','JTs','J8s','T9s','98s','87s','76s','65s','54s','AQo','ATo','A9o','KJo','KTo','QJo','QTo','JTo'] } },
       BB_VS_BTN: { titulo: '🛡️ Defensa BB vs BTN', sizing: '3-Bet: 4.5x OOP (11bb - 12bb)', tip: 'Máxima defensa de BB (~50%+): 3-betea amplio para frenar el robo.', rangos: { push: ['AA','KK','QQ','JJ'], '3bcall': ['TT','AKs','AQs','AJs','AKo','AQo'], '3bfold': ['A9s','A8s','A5s','A4s','A3s','A2s','KJs','KTs','K9s','QJs','QTs','JTs','T9s','98s','87s','76s','AJo','ATo','KQo','KJo'], call: ['99','88','77','66','55','44','33','22','ATs','A7s','A6s','K8s','K7s','K6s','K5s','K4s','Q9s','Q8s','Q7s','Q6s','J9s','J8s','J7s','T8s','T7s','97s','86s','75s','65s','64s','54s','43s','A9o','A8o','A7o','KTo','K9o','QTo','Q9o','JTo','J9o','T9o','98o'] } },
       BB_VS_SB: { titulo: '🛡️ Defensa BB vs SB', sizing: '3-Bet: 3x IP (9bb)', tip: 'Tenés posición toda la mano en guerra de ciegas: defendé muy amplio.', rangos: { push: ['AA','KK','QQ','JJ'], '3bcall': ['TT','99','AKs','AQs','AJs','AKo','AQo'], '3bfold': ['ATs','A5s','A4s','A3s','A2s','KQs','KJs','KTs','QJs','QTs','JTs','T9s','98s','87s','76s','65s','AJo','ATo','KQo','KJo','QJo'], call: ['88','77','66','55','44','33','22','A9s','A8s','A7s','A6s','K9s','K8s','K7s','K6s','K5s','K4s','K3s','K2s','Q9s','Q8s','Q7s','Q6s','Q5s','J9s','J8s','J7s','T8s','T7s','97s','86s','75s','64s','54s','53s','43s','A9o','A8o','A7o','A6o','A5o','KTo','K9o','K8o','QTo','Q9o','JTo','J9o','T9o','98o','87o'] } },
+
       PLAN_3B_IP: { titulo: '🔥 Plan: Hiciste 3-Bet IP -> Rival 4-Bet', sizing: 'Push 100bb o Call IP', tip: 'Verde = All-In Push | Azul = Call 4B IP | Naranja = Fold bluffs de 3B.', rangos: { push: ['AA','KK','AKs','AKo'], '3bcall': ['QQ','JJ','AQs','KQs'], '3bfold': ['A5s','A4s','A3s','KJs','QJs','JTs','T9s'] } },
       PLAN_3B_OOP: { titulo: '🔥 Plan: Hiciste 3-Bet OOP -> Rival 4-Bet', sizing: 'Push 100bb o Fold (sin Call OOP)', tip: 'Sin posición jugá Push o Fold contra un 4-Bet.', rangos: { push: ['AA','KK','QQ','AKs','AKo'], '3bcall': ['JJ','AQs'], '3bfold': ['A5s','A4s','ATs','KQs','KJs','QJs','JTs','AQo','KQo'] } },
       PLAN_4B_ALL: { titulo: '🔥 Plan: Hiciste 4-Bet -> Rival 5-Bet Push', sizing: 'Call All-In vs Fold Bluffs', tip: 'Morado = Call Push por valor | Rosa = Fold 4-Bet Bluffs.', rangos: { '4bcall': ['AA','KK','QQ','AKs','AKo'], '4bfold': ['A5s','A4s','JJ','AQs','KQs','AQo'] } },
@@ -191,7 +188,6 @@
 
       VS_SQZ_OR: { titulo: '🛡️ VS Squeeze (Sos el Open Raiser)', sizing: '4B: 2.2x IP / 2.5x OOP', tip: 'Foldeá pares chicos (22-77) y offsuit medias. Defendé valor + A5s/A4s.', rangos: { '4bcall': ['AA','KK','QQ','AKs','AKo'], '4bfold': ['A5s','A4s'], call: ['JJ','TT','99','AQs','AJs','KQs','QJs'] } },
       VS_SQZ_CALLER: { titulo: '🛡️ VS Squeeze (Sos el Cold Caller)', sizing: 'Call IP o Fold (0% 4B)', tip: 'Rango capeado: pagá IP con pares medios/altos y broadways suited.', rangos: { '4bcall': ['AA','KK'], call: ['JJ','TT','99','88','AQs','AJs','ATs','KQs','KJs','QJs','JTs'] } },
-
       C4B_IP: { titulo: '❄️ Cold 4-Bet IP', sizing: '2.2x el 3-Bet (22-24bb)', tip: 'Polarizado con posición: valor extremo + A5s/A4s.', rangos: { '4bcall': ['AA','KK','QQ','AKs','AKo'], '4bfold': ['A5s','A4s'], call: ['JJ','TT','AQs'] } },
       C4B_OOP: { titulo: '❄️ Cold 4-Bet OOP', sizing: '2.5x el 3-Bet (24-26bb)', tip: 'Sin posición no pagues en frío: Cold 4-Bet o Fold.', rangos: { '4bcall': ['AA','KK','QQ','AKs','AKo'], '4bfold': ['A5s','A4s'] } },
 
@@ -265,7 +261,6 @@
 
       const mapa = {};
       Object.entries(info.rangos || {}).forEach(([act, list]) => {
-      Object.entries(info.rangos || {}).forEach(([act, list]) => {
         if (Array.isArray(list)) list.forEach(h => { mapa[h] = act; });
       });
 
@@ -292,4 +287,3 @@
   </script>
 </body>
 </html>
-
