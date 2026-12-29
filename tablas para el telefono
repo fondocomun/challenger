@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Tablas Preflop GTO — Móvil</title>
+  <style>
+    :root { --bg: #0b1120; --card: #111827; --border: #1e293b; --text: #f8fafc; --muted: #94a3b8; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 8px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; }
+    .title { font-size: 0.95rem; font-weight: 800; color: #38bdf8; }
+    .rng-pill { display: flex; align-items: center; gap: 6px; background: #1e293b; padding: 4px 8px; border-radius: 8px; border: 1px solid #334155; }
+    .rng-val { font-weight: 800; font-size: 0.95rem; color: #fde68a; min-width: 24px; text-align: center; }
+    .btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 7px; padding: 6px 9px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    .btn-accent { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
+    .cat-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 6px; scrollbar-width: none; }
+    .cat-scroll::-webkit-scrollbar { display: none; }
+    .cat-btn { white-space: nowrap; padding: 7px 11px; border-radius: 8px; background: #111827; border: 1px solid #334155; color: #cbd5e1; font-size: 0.78rem; font-weight: 700; }
+    .cat-btn.active { background: rgba(56, 189, 248, 0.2); border-color: #38bdf8; color: #38bdf8; }
+    .spot-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .spot-btn { flex: 1 1 auto; padding: 8px 10px; border-radius: 8px; background: #1e293b; border: 1px solid #334155; color: #f1f5f9; font-size: 0.8rem; font-weight: 700; text-align: center; }
+    .spot-btn.active { background: #2563eb; border-color: #60a5fa; color: #fff; }
+    .info-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
+    .info-title { font-size: 0.88rem; font-weight: 800; margin-bottom: 3px; }
+    .info-sizing { display: inline-block; background: rgba(56, 189, 248, 0.15); color: #38bdf8; font-size: 0.74rem; font-weight: 700; padding: 2px 7px; border-radius: 5px; margin-bottom: 4px; }
+    .info-tip { font-size: 0.75rem; color: #fde68a; line-height: 1.35; }
+    .matrix { display: grid; grid-template-columns: repeat(13, 1fr); gap: 2px; background: #020617; padding: 3px; border-radius: 8px; border: 1px solid #334155; aspect-ratio: 1 / 1; width: 100%; max-width: 520px; margin: 0 auto 8px auto; }
+    .cell { display: flex; align-items: center; justify-content: center; font-size: clamp(0.58rem, 2.3vw, 0.78rem); font-weight: 800; border-radius: 3px; background: #1e293b; color: #64748b; user-select: none; }
+    .c-raise { background: #dc2626; color: #fff; }
+    .c-push { background: #16a34a; color: #fff; }
+    .c-3bcall { background: #0284c7; color: #fff; }
+    .c-3bfold { background: #d97706; color: #fff; }
+    .c-4bcall { background: #7c3aed; color: #fff; }
+    .c-4bfold { background: #db2777; color: #fff; }
+    .c-call { background: #2563eb; color: #fff; }
+    .legend { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px; font-size: 0.74rem; }
+    .leg-item { display: flex; align-items: center; gap: 6px; }
+    .dot { width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="title">🃏 Rangos Preflop</div>
+    <div class="rng-pill">
+      <span style="font-size:0.7rem; color:#94a3b8;">RNG</span>
+      <span id="rngVal" class="rng-val">--</span>
+      <button class="btn btn-accent" onclick="tirarRng()">🎲</button>
+    </div>
+    <a href="index.html" class="btn" style="text-decoration:none;">📊 Tracker</a>
+  </div>
+
+  <div id="catBar" class="cat-scroll"></div>
+  <div id="spotBar" class="spot-row"></div>
+
+  <div class="info-box">
+    <div id="spotTitle" class="info-title">Cargando...</div>
+    <div id="spotSizing" class="info-sizing"></div>
+    <div id="spotTip" class="info-tip"></div>
+  </div>
+
+  <div id="matrixGrid" class="matrix"></div>
+  <div class="legend" id="legendBox"></div>
+
+  <script>
+    const RANKS = ['A','K','Q','J','T','9','8','7','6','5','4','3','2'];
+    const ACCIONES = [
+      { key: 'raise', label: 'Open / Iso Raise', cls: 'c-raise', color: '#dc2626' },
+      { key: 'push', label: '3-Bet -> Push', cls: 'c-push', color: '#16a34a' },
+      { key: '3bcall', label: '3-Bet -> Call 4B', cls: 'c-3bcall', color: '#0284c7' },
+      { key: '3bfold', label: '3-Bet -> Fold 4B', cls: 'c-3bfold', color: '#d97706' },
+      { key: '4bcall', label: '4-Bet -> Call Push', cls: 'c-4bcall', color: '#7c3aed' },
+      { key: '4bfold', label: '4-Bet -> Fold Push', cls: 'c-4bfold', color: '#db2777' },
+      { key: 'call', label: 'Call / Defensa', cls: 'c-call', color: '#2563eb' }
+    ];
+
+    const CATS = [
+      { nombre: '🚀 Open Raise', spots: [
+        { id: 'OR_UTG', label: 'UTG' }, { id: 'OR_MP', label: 'MP' }, { id: 'OR_CO', label: 'CO' }, { id: 'OR_BTN', label: 'BTN' }, { id: 'OR_SB', label: 'SB' }
+      ]},
+      { nombre: '⚔️ 3-Bet / CC', spots: [
+        { id: '3B_MP_UTG', label: 'MP vs UTG' }, { id: '3B_CO_UTG', label: 'CO vs UTG' }, { id: '3B_CO_MP', label: 'CO vs MP' },
+        { id: '3B_BTN_UTG', label: 'BTN vs UTG' }, { id: '3B_BTN_MP', label: 'BTN vs MP' }, { id: '3B_BTN_CO', label: 'BTN vs CO' },
+        { id: '3B_SB_CO', label: 'SB vs CO' }, { id: '3B_SB_BTN', label: 'SB vs BTN' }
+      ]},
+      { nombre: '🛡️ Defensa BB', spots: [
+        { id: 'BB_VS_UTG', label: 'vs UTG' }, { id: 'BB_VS_MP', label: 'vs MP' }, { id: 'BB_VS_CO', label: 'vs CO' }, { id: 'BB_VS_BTN', label: 'vs BTN' }, { id: 'BB_VS_SB', label: 'vs SB' }
+      ]},
+      { nombre: '⚡ Squeeze', spots: [
+        { id: 'SQZ_BTN', label: 'BTN' }, { id: 'SQZ_SB', label: 'SB' }, { id: 'SQZ_BB', label: 'BB' }
+      ]},
+      { nombre: '🛡️ VS Squeeze', spots: [
+        { id: 'VS_SQZ_OR', label: 'Open Raiser' }, { id: 'VS_SQZ_CALLER', label: 'Cold Caller' }
+      ]},
+      { nombre: '❄️ Cold 4B / Farha', spots: [
+        { id: 'C4B_IP', label: 'Cold 4B IP' }, { id: 'C4B_OOP', label: 'Cold 4B OOP' },
+        { id: 'ISO_4B_FARHA_IP', label: 'Iso 4B Farha IP' }, { id: 'ISO_4B_FARHA_OOP', label: 'Iso 4B Farha OOP' }
+      ]},
+      { nombre: '🐟 VS Fish / ROL', spots: [
+        { id: 'ROL_BTN', label: 'ROL BTN' }, { id: 'ROL_CO', label: 'ROL CO' }, { id: 'ROL_SB', label: 'ROL SB' }, { id: 'ROL_BB', label: 'ROL BB' },
+        { id: 'FISH_ISO_IP', label: '3B vs Fish IP' }, { id: 'FISH_3BET', label: '3B Lineal Fish' }
+      ]},
+      { nombre: '🔥 Planes 4B/5B', spots: [
+        { id: 'PLAN_3B_IP', label: '3B vs 4B IP' }, { id: 'PLAN_3B_OOP', label: '3B vs 4B OOP' }, { id: 'PLAN_4B_ALL', label: '4B vs 5B' }
+      ]}
+    ];
+    const SPOTS_BASE = {
+      OR_UTG: { titulo: '🚀 Open Raise UTG (15%)', sizing: '2.2bb - 2.5bb', tip: 'Rango tight y sólido por tener 5 jugadores detrás.', rangos: { raise: ['AA','KK','QQ','JJ','TT','99','88','77','66','AKs','AQs','AJs','ATs','A5s','A4s','KQs','KJs','KTs','QJs','QTs','JTs','T9s','AKo','AQo','AJo','KQo'] } },
+      OR_MP: { titulo: '🚀 Open Raise MP (19%)', sizing: '2.2bb - 2.5bb', tip: 'Sumás pares medios, suited aces y conectores.', rangos: { raise: ['AA','KK','QQ','JJ','TT','99','88','77','66','55','AKs','AQs','AJs','ATs','A9s','A5s','A4s','A3s','KQs','KJs','KTs','K9s','QJs','QTs','Q9s','JTs','J9s','T9s','98s','AKo','AQo','AJo','ATo','KQo','KJo'] } },
+      OR_CO: { titulo: '🚀 Open Raise CO (27%)', sizing: '2.2bb - 2.5bb', tip: 'Excelente posición para robar ciegas con posición.', rangos: { raise: ['AA','KK','QQ','JJ','TT','99','88','77','66','55','44','33','22','AKs','AQs','AJs','ATs','A9s','A8s','A7s','A6s','A5s','A4s','A3s','A2s','KQs','KJs','KTs','K9s','K8s','QJs','QTs','Q9s','Q8s','JTs','J9s','J8s','T9s','T8s','98s','87s','76s','AKo','AQo','AJo','ATo','A9o','KQo','KJo','KTo','QJo','QTo','JTo'] } },
+      OR_BTN: { titulo: '🚀 Open Raise BTN (45%)', sizing: '2bb - 2.2bb', tip: 'Máxima posición postflop: abrí amplio y presioná ciegas.', rangos: { raise: ['AA','KK','QQ','JJ','TT','99','88','77','66','55','44','33','22','AKs','AQs','AJs','ATs','A9s','A8s','A7s','A6s','A5s','A4s','A3s','A2s','KQs','KJs','KTs','K9s','K8s','K7s','K6s','K5s','K4s','K3s','K2s','QJs','QTs','Q9s','Q8s','Q7s','Q6s','Q5s','JTs','J9s','J8s','J7s','T9s','T8s','T7s','98s','97s','87s','86s','76s','75s','65s','54s','AKo','AQo','AJo','ATo','A9o','A8o','A7o','A5o','KQo','KJo','KTo','K9o','QJo','QTo','Q9o','JTo','J9o','T9o'] } },
+      OR_SB: { titulo: '🚀 Open Raise SB (42%)', sizing: '2.5bb - 3bb', tip: 'Subí a 3bb para negar odds a la BB.', rangos: { raise: ['AA','KK','QQ','JJ','TT','99','88','77','66','55','44','33','22','AKs','AQs','AJs','ATs','A9s','A8s','A7s','A6s','A5s','A4s','A3s','A2s','KQs','KJs','KTs','K9s','K8s','K7s','K6s','K5s','QJs','QTs','Q9s','Q8s','Q7s','JTs','J9s','J8s','J7s','T9s','T8s','98s','97s','87s','86s','76s','65s','54s','AKo','AQo','AJo','ATo','A9o','A8o','KQo','KJo','KTo','K9o','QJo','QTo','JTo'] } },
+      VS_SQZ_OR: { titulo: '🛡️ VS Squeeze (Open Raiser)', sizing: '4B: 2.2x IP / 2.5x OOP', tip: 'Foldeá pares chicos (22-77) y offsuit medias. Defendé valor + A5s/A4s.', rangos: { '4bcall': ['AA','KK','QQ','AKs','AKo'], '4bfold': ['A5s','A4s'], call: ['JJ','TT','99','AQs','AJs','KQs','QJs'] } },
+      VS_SQZ_CALLER: { titulo: '🛡️ VS Squeeze (Cold Caller)', sizing: 'Call IP o Fold (0% 4B)', tip: 'Rango capeado: pagá IP con pares medios/altos y broadways suited.', rangos: { '4bcall': ['AA','KK'], call: ['JJ','TT','99','88','AQs','AJs','ATs','KQs','KJs','QJs','JTs'] } },
+      C4B_IP: { titulo: '❄️ Cold 4-Bet IP', sizing: '2.2x el 3-Bet (22-24bb)', tip: 'Polarizado con posición: valor extremo + A5s/A4s.', rangos: { '4bcall': ['AA','KK','QQ','AKs','AKo'], '4bfold': ['A5s','A4s'], call: ['JJ','TT','AQs'] } },
+      C4B_OOP: { titulo: '❄️ Cold 4-Bet OOP', sizing: '2.5x el 3-Bet (24-26bb)', tip: 'Sin posición no pagues en frío: Cold 4-Bet o Fold.', rangos: { '4bcall': ['AA','KK','QQ','AKs','AKo'], '4bfold': ['A5s','A4s'] } },
+      ISO_4B_FARHA_IP: { titulo: '🎭 Iso 4-Bet vs Farha IP', sizing: '2.5x - 2.7x el 3-Bet (23-25bb)', tip: 'Sin bluffs basura: valor lineal fuerte para aislarte contra el fish.', rangos: { '4bcall': ['AA','KK','QQ','AKs','AKo'], '4bfold': ['JJ','TT','AQs','AJs','KQs','AQo'], call: ['99','88'] } },
+      ISO_4B_FARHA_OOP: { titulo: '🎭 Iso 4-Bet vs Farha OOP', sizing: '2.7x - 3.0x el 3-Bet (25-28bb)', tip: 'Sizing grande OOP para expulsar regs y dejar SPR bajo vs fish.', rangos: { '4bcall': ['AA','KK','QQ','AKs','AKo'], '4bfold': ['JJ','TT','AQs','AJs','KQs','AQo'] } }
+    };
+
+    const guardados = JSON.parse(localStorage.getItem('poker_rangos_v10') || localStorage.getItem('poker_rangos_v9') || 'null') || {};
+    let catIdx = 0;
+    let spotActivo = 'OR_BTN';
+
+    function tirarRng() {
+      document.getElementById('rngVal').innerText = Math.floor(Math.random() * 100) + 1;
+    }
+
+    function getMapaSpot(id) {
+      if (guardados[id] && Object.keys(guardados[id]).length > 0) {
+        const map = {};
+        Object.entries(guardados[id]).forEach(([hand, obj]) => { map[hand] = obj.act || obj; });
+        return map;
+      }
+      const base = SPOTS_BASE[id] || SPOTS_BASE.OR_BTN;
+      const map = {};
+      Object.entries(base.rangos || {}).forEach(([act, list]) => {
+        if (Array.isArray(list)) list.forEach(h => { map[h] = act; });
+      });
+      return map;
+    }
+
+    function renderCategorias() {
+      const bar = document.getElementById('catBar');
+      bar.innerHTML = CATS.map((c, i) => `<button class="cat-btn ${i === catIdx ? 'active' : ''}" onclick="selCat(${i})">${c.nombre}</button>`).join('');
+    }
+
+    function selCat(i) {
+      catIdx = i;
+      spotActivo = CATS[i].spots[0].id;
+      renderCategorias();
+      renderSpots();
+      renderMatriz();
+    }
+
+    function renderSpots() {
+      const bar = document.getElementById('spotBar');
+      bar.innerHTML = CATS[catIdx].spots.map(s => `<button class="spot-btn ${s.id === spotActivo ? 'active' : ''}" onclick="selSpot('${s.id}')">${s.label}</button>`).join('');
+    }
+
+    function selSpot(id) {
+      spotActivo = id;
+      renderSpots();
+      renderMatriz();
+    }
+
+    function renderMatriz() {
+      const info = SPOTS_BASE[spotActivo] || { titulo: spotActivo, sizing: 'Estándar 100bb', tip: 'Rango sincronizado desde tu configuración principal.' };
+      document.getElementById('spotTitle').innerText = info.titulo;
+      document.getElementById('spotSizing').innerText = 'Sizing: ' + info.sizing;
+      document.getElementById('spotTip').innerText = '💡 ' + info.tip;
+
+      const mapa = getMapaSpot(spotActivo);
+      const grid = document.getElementById('matrixGrid');
+      let html = '';
+      for (let r = 0; r < 13; r++) {
+        for (let c = 0; c < 13; c++) {
+          const hand = r === c ? RANKS[r] + RANKS[c] : (r < c ? RANKS[r] + RANKS[c] + 's' : RANKS[c] + RANKS[r] + 'o');
+          const act = mapa[hand];
+          const cls = act ? 'c-' + act : '';
+          html += `<div class="cell ${cls}">${hand}</div>`;
+        }
+      }
+      grid.innerHTML = html;
+    }
+
+    document.getElementById('legendBox').innerHTML = ACCIONES.map(a => `<div class="leg-item"><span class="dot" style="background:${a.color};"></span><span>${a.label}</span></div>`).join('');
+
+    renderCategorias();
+    renderSpots();
+    renderMatriz();
+  </script>
+</body>
+</html>
