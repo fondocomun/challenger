@@ -33,11 +33,11 @@
     .cell { display: flex; align-items: center; justify-content: center; font-size: clamp(0.58rem, 2.3vw, 0.78rem); font-weight: 800; border-radius: 3px; background: #1e293b; color: #64748b; user-select: none; }
     .c-raise { background: #dc2626; color: #fff; }
     .c-push { background: #16a34a; color: #fff; }
-    .c-3bcall { background: #0284c7; color: #fff; }
+    .c-3bcall { background: #14b8a6; color: #042f2e; }
     .c-3bfold { background: #d97706; color: #fff; }
     .c-4bcall { background: #7c3aed; color: #fff; }
     .c-4bfold { background: #db2777; color: #fff; }
-    .c-call { background: #2563eb; color: #fff; }
+    .c-call { background: #1d4ed8; color: #fff; }
     .legend { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px; font-size: 0.73rem; }
     .leg-item { display: flex; align-items: center; gap: 6px; }
     .dot { width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0; }
@@ -47,11 +47,22 @@
 
   <div class="topbar">
     <div class="title">🃏 Rangos Preflop (15 Tablas)</div>
-    <div class="rng-pill">
-      <span style="font-size:0.7rem; color:#94a3b8;">RNG</span>
-      <span id="rngVal" class="rng-val">--</span>
-      <button class="btn btn-accent" onclick="tirarRng()">🎲</button>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <button type="button" id="btnEditMode" class="btn" onclick="toggleEditMode()">✏️ Editar</button>
+      <div class="rng-pill">
+        <span style="font-size:0.7rem; color:#94a3b8;">RNG</span>
+        <span id="rngVal" class="rng-val">--</span>
+        <button type="button" class="btn btn-accent" onclick="tirarRng()">🎲</button>
+      </div>
     </div>
+  </div>
+
+  <div id="editBar" style="display:none; background:#0f172a; border:1px solid #38bdf8; border-radius:8px; padding:7px; margin-bottom:8px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <span style="font-size:0.74rem; color:#38bdf8; font-weight:800;">🖌️ Elegí color y tocá celdas para pintar:</span>
+      <button type="button" class="btn" style="padding:3px 7px; font-size:0.7rem; border-color:#ef4444; color:#fca5a5;" onclick="resetSpotActual()">🔄 Restablecer</button>
+    </div>
+    <div id="brushBar" style="display:flex; flex-wrap:wrap; gap:4px;"></div>
   </div>
 
   <div id="mainPosGrid" class="pos-grid"></div>
@@ -74,11 +85,11 @@
     const ACCIONES = [
       { key: 'raise', label: 'Open / Iso Raise', cls: 'c-raise', color: '#dc2626' },
       { key: 'push', label: '3-Bet -> Push', cls: 'c-push', color: '#16a34a' },
-      { key: '3bcall', label: '3-Bet -> Call 4B', cls: 'c-3bcall', color: '#0284c7' },
+      { key: '3bcall', label: '3-Bet -> Call 4B', cls: 'c-3bcall', color: '#14b8a6' },
       { key: '3bfold', label: '3-Bet -> Fold 4B', cls: 'c-3bfold', color: '#d97706' },
       { key: '4bcall', label: '4-Bet -> Call Push', cls: 'c-4bcall', color: '#7c3aed' },
       { key: '4bfold', label: '4-Bet -> Fold Push', cls: 'c-4bfold', color: '#db2777' },
-      { key: 'call', label: 'Call / Defensa', cls: 'c-call', color: '#2563eb' }
+      { key: 'call', label: 'Call / Defensa', cls: 'c-call', color: '#1d4ed8' }
     ];
 
     const POS_TREE = [
@@ -155,6 +166,7 @@
       '3B_BTN_CO': { titulo: '⚔️ BTN vs Open CO', sizing: '3x IP (7.5bb)', tip: 'Guerra de posición: 3-betea amplio por valor y bluff.', rangos: { push: ['AA','KK'], '3bcall': ['QQ','JJ','TT','AKs','AQs','AKo'], '3bfold': ['A5s','A4s','A3s','A2s','KTs','K9s','QTs','J9s','T9s','98s','87s','AQo','KQo'], call: ['99','88','77','66','55','AJs','ATs','A9s','KQs','KJs','QJs','JTs'] } },
       '4B_BTN_SB': { titulo: '🛡️ BTN 4-Bet vs 3B de SB', sizing: '2.2x IP', tip: 'Tenés posición absoluta: defendé muy amplio pagando IP y 4-beteando.', rangos: { '4bcall': ['AA','KK','QQ','JJ','AKs','AKo'], '4bfold': ['A5s','A4s','A3s','K9s','Q9s','ATo','KJo'], call: ['TT','99','88','77','66','AQs','AJs','ATs','A9s','KQs','KJs','KTs','QJs','QTs','JTs','T9s','98s','87s','AQo','AJo','KQo'] } },
       '4B_BTN_BB': { titulo: '🛡️ BTN 4-Bet vs 3B de BB', sizing: '2.2x IP', tip: 'Tenés posición sobre BB: pagá amplio IP y 4-betea valor + bluffs.', rangos: { '4bcall': ['AA','KK','QQ','JJ','AKs','AKo'], '4bfold': ['A5s','A4s','A3s','K9s','Q9s','ATo','KJo'], call: ['TT','99','88','77','66','AQs','AJs','ATs','A9s','KQs','KJs','KTs','QJs','QTs','JTs','T9s','98s','87s','AQo','AJo','KQo'] } },
+     
       OR_SB: { titulo: '🚀 Open Raise SB (42%)', sizing: '2.5bb - 3bb', tip: 'Subí a 3bb para negar odds a la BB.', rangos: { raise: ['AA','KK','QQ','JJ','TT','99','88','77','66','55','44','33','22','AKs','AQs','AJs','ATs','A9s','A8s','A7s','A6s','A5s','A4s','A3s','A2s','KQs','KJs','KTs','K9s','K8s','K7s','K6s','K5s','QJs','QTs','Q9s','Q8s','Q7s','JTs','J9s','J8s','J7s','T9s','T8s','98s','97s','87s','86s','76s','65s','54s','AKo','AQo','AJo','ATo','A9o','A8o','KQo','KJo','KTo','K9o','QJo','QTo','JTo'] } },
       '3B_SB_UTG': { titulo: '⚔️ SB vs Open EP', sizing: '4x OOP (10bb)', tip: 'Sin posición jugá 3-Bet o Fold (0% Cold Call).', rangos: { push: ['AA','KK'], '3bcall': ['QQ','AKs','AKo'], '3bfold': ['A5s','A4s','AQs','KQs'] } },
       '3B_SB_MP': { titulo: '⚔️ SB vs Open MP', sizing: '4x OOP (10bb)', tip: 'Estrategia pura 3-Bet o Fold desde SB.', rangos: { push: ['AA','KK','QQ'], '3bcall': ['JJ','AKs','AQs','AKo'], '3bfold': ['A5s','A4s','AJs','KQs','KJs','QJs'] } },
@@ -167,8 +179,7 @@
       BB_VS_CO: { titulo: '🛡️ Defensa BB vs CO', sizing: '3-Bet: 4.5x OOP (11bb)', tip: 'Defendé amplio; 3-betea valor fuerte + bluffs con bloqueadores.', rangos: { push: ['AA','KK','QQ'], '3bcall': ['JJ','AKs','AQs','AKo'], '3bfold': ['A5s','A4s','A3s','A2s','K9s','Q9s','J9s','T8s','97s','86s','75s','KQo','AJo'], call: ['TT','99','88','77','66','55','44','33','22','AJs','ATs','A9s','A8s','A7s','A6s','KQs','KJs','KTs','K8s','K7s','QJs','QTs','Q8s','JTs','J8s','T9s','98s','87s','76s','65s','54s','AQo','ATo','A9o','KJo','KTo','QJo','QTo','JTo'] } },
       BB_VS_BTN: { titulo: '🛡️ Defensa BB vs BTN', sizing: '3-Bet: 4.5x OOP (11bb - 12bb)', tip: 'Máxima defensa de BB (~50%+): 3-betea amplio para frenar el robo.', rangos: { push: ['AA','KK','QQ','JJ'], '3bcall': ['TT','AKs','AQs','AJs','AKo','AQo'], '3bfold': ['A9s','A8s','A5s','A4s','A3s','A2s','KJs','KTs','K9s','QJs','QTs','JTs','T9s','98s','87s','76s','AJo','ATo','KQo','KJo'], call: ['99','88','77','66','55','44','33','22','ATs','A7s','A6s','K8s','K7s','K6s','K5s','K4s','Q9s','Q8s','Q7s','Q6s','J9s','J8s','J7s','T8s','T7s','97s','86s','75s','65s','64s','54s','43s','A9o','A8o','A7o','KTo','K9o','QTo','Q9o','JTo','J9o','T9o','98o'] } },
       BB_VS_SB: { titulo: '🛡️ Defensa BB vs SB', sizing: '3-Bet: 3x IP (9bb)', tip: 'Tenés posición toda la mano en guerra de ciegas: defendé muy amplio.', rangos: { push: ['AA','KK','QQ','JJ'], '3bcall': ['TT','99','AKs','AQs','AJs','AKo','AQo'], '3bfold': ['ATs','A5s','A4s','A3s','A2s','KQs','KJs','KTs','QJs','QTs','JTs','T9s','98s','87s','76s','65s','AJo','ATo','KQo','KJo','QJo'], call: ['88','77','66','55','44','33','22','A9s','A8s','A7s','A6s','K9s','K8s','K7s','K6s','K5s','K4s','K3s','K2s','Q9s','Q8s','Q7s','Q6s','Q5s','J9s','J8s','J7s','T8s','T7s','97s','86s','75s','64s','54s','53s','43s','A9o','A8o','A7o','A6o','A5o','KTo','K9o','K8o','QTo','Q9o','JTo','J9o','T9o','98o','87o'] } },
-
-      PLAN_3B_IP: { titulo: '🔥 Plan: Hiciste 3-Bet IP -> Rival 4-Bet', sizing: 'Push 100bb o Call IP', tip: 'Verde = All-In Push | Azul = Call 4B IP | Naranja = Fold bluffs de 3B.', rangos: { push: ['AA','KK','AKs','AKo'], '3bcall': ['QQ','JJ','AQs','KQs'], '3bfold': ['A5s','A4s','A3s','KJs','QJs','JTs','T9s'] } },
+      PLAN_3B_IP: { titulo: '🔥 Plan: Hiciste 3-Bet IP -> Rival 4-Bet', sizing: 'Push 100bb o Call IP', tip: 'Verde = All-In Push | Turquesa = Call 4B IP | Naranja = Fold bluffs de 3B.', rangos: { push: ['AA','KK','AKs','AKo'], '3bcall': ['QQ','JJ','AQs','KQs'], '3bfold': ['A5s','A4s','A3s','KJs','QJs','JTs','T9s'] } },
       PLAN_3B_OOP: { titulo: '🔥 Plan: Hiciste 3-Bet OOP -> Rival 4-Bet', sizing: 'Push 100bb o Fold (sin Call OOP)', tip: 'Sin posición jugá Push o Fold contra un 4-Bet.', rangos: { push: ['AA','KK','QQ','AKs','AKo'], '3bcall': ['JJ','AQs'], '3bfold': ['A5s','A4s','ATs','KQs','KJs','QJs','JTs','AQo','KQo'] } },
       PLAN_4B_ALL: { titulo: '🔥 Plan: Hiciste 4-Bet -> Rival 5-Bet Push', sizing: 'Call All-In vs Fold Bluffs', tip: 'Morado = Call Push por valor | Rosa = Fold 4-Bet Bluffs.', rangos: { '4bcall': ['AA','KK','QQ','AKs','AKo'], '4bfold': ['A5s','A4s','JJ','AQs','KQs','AQo'] } },
 
@@ -182,12 +193,14 @@
       ROL_SB: { titulo: '🎯 ROL en SB (vs 1 Limper)', sizing: '4.5bb - 5bb (+1bb por limper extra)', tip: 'Sin posición subí grande para jugar mano a mano contra el fish.', rangos: { raise: ['AA','KK','QQ','JJ','TT','99','88','77','AKs','AQs','AJs','ATs','A9s','A5s','KQs','KJs','KTs','QJs','QTs','JTs','AKo','AQo','AJo','ATo','KQo','KJo'] } },
       ROL_BB: { titulo: '🎯 ROL en BB (vs 1 Limper)', sizing: '4.5bb - 5bb (+1bb por limper extra)', tip: 'Subí por valor lineal fuerte; con manos especulativas hacé Check gratis.', rangos: { raise: ['AA','KK','QQ','JJ','TT','99','88','AKs','AQs','AJs','ATs','KQs','KJs','QJs','AKo','AQo','AJo','KQo'] } },
 
-      SQZ_BTN: { titulo: '⚡ Squeeze en BTN (vs Open + Caller)', sizing: '4x + 1bb/caller (11bb - 12bb)', tip: 'Con posición sobre ambos, squeezeá valor fuerte + bluffs con bloqueadores.', rangos: { push: ['AA','KK','QQ'], '3bcall': ['JJ','TT','AKs','AQs','AKo'], '3bfold': ['A5s','A4s','A3s','KJs','QJs','JTs','T9s','AQo','KQo'], call: ['99','88','77','66','55','AJs','ATs','KQs','98s','87s'] } },
+
+        SQZ_BTN: { titulo: '⚡ Squeeze en BTN (vs Open + Caller)', sizing: '4x + 1bb/caller (11bb - 12bb)', tip: 'Con posición sobre ambos, squeezeá valor fuerte + bluffs con bloqueadores.', rangos: { push: ['AA','KK','QQ'], '3bcall': ['JJ','TT','AKs','AQs','AKo'], '3bfold': ['A5s','A4s','A3s','KJs','QJs','JTs','T9s','AQo','KQo'], call: ['99','88','77','66','55','AJs','ATs','KQs','98s','87s'] } },
       SQZ_SB: { titulo: '⚡ Squeeze en SB (vs Open + Caller)', sizing: '4.5x + 1bb/caller (13bb - 14bb)', tip: 'Sin posición jugá Squeeze lineal fuerte o Fold (0% Cold Call).', rangos: { push: ['AA','KK','QQ','JJ'], '3bcall': ['TT','99','AKs','AQs','AJs','AKo','AQo'], '3bfold': ['A5s','A4s','ATs','KQs','KJs','QJs','JTs','KQo'] } },
       SQZ_BB: { titulo: '⚡ Squeeze en BB (vs Open + Caller)', sizing: '5x + 1bb/caller (14bb - 15bb)', tip: 'Sizing grande para aislar; pagás barato con pares chicos y suited connectors.', rangos: { push: ['AA','KK','QQ','JJ'], '3bcall': ['TT','99','AKs','AQs','AJs','AKo','AQo'], '3bfold': ['A5s','A4s','A3s','ATs','KQs','KJs','QJs','JTs','KQo'], call: ['88','77','66','55','44','33','22','A9s','A8s','A7s','KTs','QTs','T9s','98s','87s','76s','65s'] } },
 
       VS_SQZ_OR: { titulo: '🛡️ VS Squeeze (Sos el Open Raiser)', sizing: '4B: 2.2x IP / 2.5x OOP', tip: 'Foldeá pares chicos (22-77) y offsuit medias. Defendé valor + A5s/A4s.', rangos: { '4bcall': ['AA','KK','QQ','AKs','AKo'], '4bfold': ['A5s','A4s'], call: ['JJ','TT','99','AQs','AJs','KQs','QJs'] } },
       VS_SQZ_CALLER: { titulo: '🛡️ VS Squeeze (Sos el Cold Caller)', sizing: 'Call IP o Fold (0% 4B)', tip: 'Rango capeado: pagá IP con pares medios/altos y broadways suited.', rangos: { '4bcall': ['AA','KK'], call: ['JJ','TT','99','88','AQs','AJs','ATs','KQs','KJs','QJs','JTs'] } },
+
       C4B_IP: { titulo: '❄️ Cold 4-Bet IP', sizing: '2.2x el 3-Bet (22-24bb)', tip: 'Polarizado con posición: valor extremo + A5s/A4s.', rangos: { '4bcall': ['AA','KK','QQ','AKs','AKo'], '4bfold': ['A5s','A4s'], call: ['JJ','TT','AQs'] } },
       C4B_OOP: { titulo: '❄️ Cold 4-Bet OOP', sizing: '2.5x el 3-Bet (24-26bb)', tip: 'Sin posición no pagues en frío: Cold 4-Bet o Fold.', rangos: { '4bcall': ['AA','KK','QQ','AKs','AKo'], '4bfold': ['A5s','A4s'] } },
 
@@ -199,10 +212,16 @@
 
       MW_BB: { titulo: '👥 Multiway: BB vs Open + Caller', sizing: 'Squeeze 14bb o Call con Pot Odds', tip: 'Pagás muy amplio por pot odds con pares, suited aces y conectores; Squeeze solo valor + A5s/A4s.', rangos: { push: ['AA','KK','QQ'], '3bcall': ['JJ','AKs','AQs','AKo'], '3bfold': ['A5s','A4s'], call: ['TT','99','88','77','66','55','44','33','22','AJs','ATs','A9s','A8s','A7s','A6s','A3s','A2s','KQs','KJs','KTs','K9s','QJs','QTs','Q9s','JTs','J9s','T9s','T8s','98s','87s','76s','65s','54s'] } }
     };
-
     let grupoIdx = 0;
     let spotActivo = 'OR_UTG';
     let drawerAbierto = false;
+    let editMode = false;
+    let pincelActivo = 'raise';
+    let rangosCustom = JSON.parse(localStorage.getItem('poker_movil_custom_v1') || '{}');
+
+    function guardarCustom() {
+      localStorage.setItem('poker_movil_custom_v1', JSON.stringify(rangosCustom));
+    }
 
     function tirarRng() {
       document.getElementById('rngVal').innerText = Math.floor(Math.random() * 100) + 1;
@@ -216,6 +235,63 @@
       btn.innerText = drawerAbierto
         ? '📂 Ocultar escenarios extra ▲'
         : '📂 Más escenarios (Squeeze, Farha, Fish, Short...) ▼';
+    }
+
+    function toggleEditMode() {
+      editMode = !editMode;
+      const bar = document.getElementById('editBar');
+      const btn = document.getElementById('btnEditMode');
+      bar.style.display = editMode ? 'block' : 'none';
+      btn.style.background = editMode ? '#38bdf8' : '#1e293b';
+      btn.style.color = editMode ? '#0f172a' : '#e2e8f0';
+      btn.innerText = editMode ? '✅ Listo' : '✏️ Editar';
+      renderPinceles();
+      renderMatriz();
+    }
+
+    function setPincel(key) {
+      pincelActivo = key;
+      renderPinceles();
+    }
+
+    function renderPinceles() {
+      const box = document.getElementById('brushBar');
+      if (!box) return;
+      const items = [...ACCIONES, { key: 'fold', label: 'Borrar (Fold)', color: '#334155' }];
+      box.innerHTML = items.map(it => {
+        const activo = pincelActivo === it.key;
+        return `<button type="button" onclick="setPincel('${it.key}')" style="background:${it.color}; color:#fff; border:${activo ? '2px solid #fff' : '1px solid transparent'}; border-radius:6px; padding:5px 7px; font-size:0.72rem; font-weight:800; cursor:pointer; opacity:${activo ? '1' : '0.72'};">${it.label}</button>`;
+      }).join('');
+    }
+
+    function getMapaActual(id) {
+      if (rangosCustom[id]) return { ...rangosCustom[id] };
+      const info = SPOTS_BASE[id] || {};
+      const mapa = {};
+      Object.entries(info.rangos || {}).forEach(([act, list]) => {
+        if (Array.isArray(list)) list.forEach(h => { mapa[h] = act; });
+      });
+      return mapa;
+    }
+
+    function clickCelda(hand) {
+      if (!editMode) return;
+      const mapa = getMapaActual(spotActivo);
+      if (pincelActivo === 'fold' || mapa[hand] === pincelActivo) {
+        delete mapa[hand];
+      } else {
+        mapa[hand] = pincelActivo;
+      }
+      rangosCustom[spotActivo] = mapa;
+      guardarCustom();
+      renderMatriz();
+    }
+
+    function resetSpotActual() {
+      if (!confirm('¿Restablecer este spot a sus rangos originales?')) return;
+      delete rangosCustom[spotActivo];
+      guardarCustom();
+      renderMatriz();
     }
 
     function selGrupo(idx) {
@@ -255,15 +331,11 @@
 
     function renderMatriz() {
       const info = SPOTS_BASE[spotActivo] || { titulo: spotActivo, sizing: '100bb', tip: '' };
-      document.getElementById('spotTitle').innerText = info.titulo;
+      document.getElementById('spotTitle').innerText = info.titulo + (rangosCustom[spotActivo] ? ' (Editado)' : '');
       document.getElementById('spotSizing').innerText = 'Sizing: ' + info.sizing;
       document.getElementById('spotTip').innerText = '💡 ' + info.tip;
 
-      const mapa = {};
-      Object.entries(info.rangos || {}).forEach(([act, list]) => {
-        if (Array.isArray(list)) list.forEach(h => { mapa[h] = act; });
-      });
-
+      const mapa = getMapaActual(spotActivo);
       const grid = document.getElementById('matrixGrid');
       let html = '';
       for (let r = 0; r < 13; r++) {
@@ -271,7 +343,8 @@
           const hand = r === c ? RANKS[r] + RANKS[c] : (r < c ? RANKS[r] + RANKS[c] + 's' : RANKS[c] + RANKS[r] + 'o');
           const act = mapa[hand];
           const cls = act ? 'c-' + act : '';
-          html += `<div class="cell ${cls}">${hand}</div>`;
+          const cursor = editMode ? 'cursor:pointer;' : '';
+          html += `<div class="cell ${cls}" style="${cursor}" onclick="clickCelda('${hand}')">${hand}</div>`;
         }
       }
       grid.innerHTML = html;
